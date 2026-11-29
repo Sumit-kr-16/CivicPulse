@@ -1,0 +1,900 @@
+[
+  {
+    "id": "rd-001",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Pothole on Main Arterial Road",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "rd-002",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Pothole in Residential Lane / Colony",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "rd-003",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Cluster of Deep Potholes Causing Traffic Bottleneck",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "rd-004",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Missing Manhole Cover on Roadway",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "rd-005",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Damaged or Sunken Manhole Lid",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "rd-006",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Broken Paver Blocks on Pedestrian Footpath",
+    "severity": "Medium",
+    "slaHours": 72
+  },
+  {
+    "id": "rd-007",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Missing Footpath Slabs Creating Open Trench",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "rd-008",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Road Sinking / Subsurface Cave-in (Sinkhole Risk)",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "rd-009",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Waterlogging on Road Due to Poor Gradient",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "rd-010",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Unmarked or Damaged Speed Breaker / Bump",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "rd-011",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Illegal / Unauthorized High Speed Bump",
+    "severity": "Medium",
+    "slaHours": 72
+  },
+  {
+    "id": "rd-012",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Broken Median / Road Divider Railing",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "rd-013",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Flyover Expansion Joint Damage / Iron Plate Loose",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "rd-014",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Unrepaired Road Trench after Utility Digging",
+    "severity": "High",
+    "slaHours": 48
+  },
+  {
+    "id": "rd-015",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Gravel / Loose Tar on Sharp Turn Causing Skids",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "rd-016",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Missing Guardrail on Embankment / Canal Side",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "rd-017",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Faded Zebra Crossing / Pedestrian Markings",
+    "severity": "Low",
+    "slaHours": 96
+  },
+  {
+    "id": "rd-018",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Damaged Curbstones and Edge Retaining Wall",
+    "severity": "Low",
+    "slaHours": 96
+  },
+  {
+    "id": "rd-019",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Blocked Stormwater Catch Pit on Kerb",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "rd-020",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "title": "Displaced Concrete Barricades Blocking Lane",
+    "severity": "Medium",
+    "slaHours": 24
+  },
+
+  {
+    "id": "lt-001",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Streetlight Not Functioning at Night",
+    "severity": "Medium",
+    "slaHours": 24
+  },
+  {
+    "id": "lt-002",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Entire Street Dark (Multiple Streetlights Out)",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "lt-003",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Flickering / Intermittent Street Lamp",
+    "severity": "Low",
+    "slaHours": 48
+  },
+  {
+    "id": "lt-004",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Streetlight On Continuously During Daytime (Power Wastage)",
+    "severity": "Low",
+    "slaHours": 48
+  },
+  {
+    "id": "lt-005",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Snapped / Hanging Overhead Electrical Wire",
+    "severity": "Critical",
+    "slaHours": 4
+  },
+  {
+    "id": "lt-006",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Damaged or Leaning Light Pole (Fall Hazard)",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "lt-007",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Open / Exposed Junction Box on Pole Base",
+    "severity": "High",
+    "slaHours": 12
+  },
+  {
+    "id": "lt-008",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Transformer Sparking / Smoke / Noise Hazard",
+    "severity": "Critical",
+    "slaHours": 4
+  },
+  {
+    "id": "lt-009",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Transformer Oil Leakage on Pavement",
+    "severity": "High",
+    "slaHours": 12
+  },
+  {
+    "id": "lt-010",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Electric Shock / Current Leakage on Metal Pole in Rain",
+    "severity": "Critical",
+    "slaHours": 2
+  },
+  {
+    "id": "lt-011",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Tangled Low-Hanging Cable TV / Internet Wires",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "lt-012",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "High-Mast Floodlight Out at Major Intersection",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "lt-013",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Damaged Solar Street Light Panel or Battery Theft",
+    "severity": "Medium",
+    "slaHours": 72
+  },
+  {
+    "id": "lt-014",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Missing Light Fixture Cover / Bulb Exposed",
+    "severity": "Low",
+    "slaHours": 72
+  },
+  {
+    "id": "lt-015",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "title": "Tree Branches Touching High Tension Power Lines",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+
+  {
+    "id": "wt-001",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Underground Sewer Line Overflowing on Street",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "wt-002",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Open Stormwater Drain Creating Foul Smell",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "wt-003",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Contaminated / Muddy Municipal Drinking Water Supply",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "wt-004",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Burst Drinking Water Pipeline Gushing Water",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "wt-005",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "No Water Supply in Entire Neighborhood",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "wt-006",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Very Low Drinking Water Pressure",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "wt-007",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Missing Iron Grating on Storm Drain",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "wt-008",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Clogged Sewer Inspection Chamber in Lane",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "wt-009",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Sewage Backflow into Domestic Drain Pipes",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "wt-010",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Broken Public Standpost / Drinking Tap Leaking",
+    "severity": "Medium",
+    "slaHours": 24
+  },
+  {
+    "id": "wt-011",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Sewer Line Choked with Plastic and Silt",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "wt-012",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Drain Wall Collapsed Obstructing Water Flow",
+    "severity": "High",
+    "slaHours": 48
+  },
+  {
+    "id": "wt-013",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Illegal Domestic Sewage Connection into Rain Drain",
+    "severity": "Medium",
+    "slaHours": 72
+  },
+  {
+    "id": "wt-014",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Chemical Odor in Municipal Tap Water",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "wt-015",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "title": "Underground Sluice Valve Leakage on Roadway",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+
+  {
+    "id": "sw-001",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Garbage Dump Uncleared for Over 48 Hours",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "sw-002",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Overflowing Public Community Dumpster",
+    "severity": "High",
+    "slaHours": 12
+  },
+  {
+    "id": "sw-003",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Dead Animal Carcass on Public Road (Urgent)",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "sw-004",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Illegal Open Garbage Burning (Air Pollution Hazard)",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "sw-005",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Litter and Plastic Debris Scattered on Sidewalk",
+    "severity": "Medium",
+    "slaHours": 24
+  },
+  {
+    "id": "sw-006",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Illegal Construction Debris (Malba) Dumped on Road",
+    "severity": "High",
+    "slaHours": 48
+  },
+  {
+    "id": "sw-007",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Hazardous Biomedical / Syringe Waste in Open Dump",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "sw-008",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Door-to-Door Waste Collector Not Visiting Colony",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "sw-009",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Broken or Overturned Municipal Garbage Bin",
+    "severity": "Low",
+    "slaHours": 72
+  },
+  {
+    "id": "sw-010",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Market Waste / Rotten Vegetables Dumped in Public",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "sw-011",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Leachate Toxic Liquid Pooling Near Waste Bin",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "sw-012",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Lack of Segregated Waste Bins (Wet/Dry)",
+    "severity": "Low",
+    "slaHours": 96
+  },
+  {
+    "id": "sw-013",
+    "category": "Solid Waste & Sanitation",
+    "department": "Sanitation & Waste Management Dept",
+    "title": "Open Dumping in Vacant Private Plot",
+    "severity": "Medium",
+    "slaHours": 72
+  },
+
+  {
+    "id": "tr-001",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Traffic Signal Non-Functioning at Busy Junction",
+    "severity": "Critical",
+    "slaHours": 4
+  },
+  {
+    "id": "tr-002",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Traffic Light Stuck on One Color (Red/Green)",
+    "severity": "Critical",
+    "slaHours": 4
+  },
+  {
+    "id": "tr-003",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Broken / Knocked Down Traffic Direction Signboard",
+    "severity": "Low",
+    "slaHours": 72
+  },
+  {
+    "id": "tr-004",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Illegal Double-Parking Obstructing Fire/Ambulance Lane",
+    "severity": "Critical",
+    "slaHours": 2
+  },
+  {
+    "id": "tr-005",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Missing Convex Blind Spot Mirror at Hairpin Curve",
+    "severity": "High",
+    "slaHours": 48
+  },
+  {
+    "id": "tr-006",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Commercial Trucks Parked Illegally in Residential Zone",
+    "severity": "Medium",
+    "slaHours": 24
+  },
+  {
+    "id": "tr-007",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Abandoned / Derelict Vehicle on Public Roadway",
+    "severity": "Medium",
+    "slaHours": 72
+  },
+  {
+    "id": "tr-008",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Damaged Pedestrian Pelican Signal Crossing",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "tr-009",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "School Zone Safety Sign Missing or Damaged",
+    "severity": "High",
+    "slaHours": 48
+  },
+  {
+    "id": "tr-010",
+    "category": "Traffic & Road Safety",
+    "department": "Traffic Police & Transport Dept",
+    "title": "Commercial Hoarding Obstructing View of Traffic Signal",
+    "severity": "High",
+    "slaHours": 24
+  },
+
+  {
+    "id": "ph-001",
+    "category": "Public Health & Environment",
+    "department": "Public Health & Vector Control Dept",
+    "title": "Mosquito Breeding in Stagnant Water (Dengue/Malaria Risk)",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "ph-002",
+    "category": "Public Health & Environment",
+    "department": "Public Health & Vector Control Dept",
+    "title": "Unhygienic / Broken Public Toilet Facility",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "ph-003",
+    "category": "Public Health & Environment",
+    "department": "Public Health & Vector Control Dept",
+    "title": "Open Defecation Issue in Public Area",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "ph-004",
+    "category": "Public Health & Environment",
+    "department": "Public Health & Vector Control Dept",
+    "title": "Severe Chemical / Industrial Fumes in Residential Zone",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "ph-005",
+    "category": "Public Health & Environment",
+    "department": "Public Health & Vector Control Dept",
+    "title": "Rodent / Rat Infestation in Food Market Alley",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "ph-006",
+    "category": "Public Health & Environment",
+    "department": "Public Health & Vector Control Dept",
+    "title": "Anti-Larval Spray / Fogging Required in Ward",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "ph-007",
+    "category": "Public Health & Environment",
+    "department": "Public Health & Vector Control Dept",
+    "title": "Discharge of Untreated Effluent into Open Drain",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "ph-008",
+    "category": "Public Health & Environment",
+    "department": "Public Health & Vector Control Dept",
+    "title": "High Decibel Noise Pollution Beyond Permissible Limits",
+    "severity": "Medium",
+    "slaHours": 12
+  },
+
+  {
+    "id": "pk-001",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Fallen Tree Branch Obstructing Road or Walkway",
+    "severity": "High",
+    "slaHours": 12
+  },
+  {
+    "id": "pk-002",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Severely Tilted / Precarious Tree About to Fall",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "pk-003",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Dead / Dry Tree Requiring Permission for Felling",
+    "severity": "Medium",
+    "slaHours": 96
+  },
+  {
+    "id": "pk-004",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Broken Children's Playground Swings or Slide (Injury Risk)",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "pk-005",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Broken / Vandalized Park Benches",
+    "severity": "Low",
+    "slaHours": 96
+  },
+  {
+    "id": "pk-006",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Overgrown Bushes Obstructing Pavement Walkers",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "pk-007",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Defunct Park Solar Lights / Pitch Darkness in Park",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "pk-008",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Broken Park Boundary Wall / Gate Unsecured",
+    "severity": "Medium",
+    "slaHours": 72
+  },
+  {
+    "id": "pk-009",
+    "category": "Parks, Gardens & Trees",
+    "department": "Horticulture & Parks Dept",
+    "title": "Illegal Tree Chopping / Unauthorized Tree Pruning",
+    "severity": "High",
+    "slaHours": 12
+  },
+
+  {
+    "id": "an-001",
+    "category": "Stray Animal Control",
+    "department": "Veterinary & Animal Husbandry Dept",
+    "title": "Pack of Aggressive Stray Dogs Chasing Pedestrians",
+    "severity": "High",
+    "slaHours": 12
+  },
+  {
+    "id": "an-002",
+    "category": "Stray Animal Control",
+    "department": "Veterinary & Animal Husbandry Dept",
+    "title": "Suspected Rabid Stray Dog (Emergency)",
+    "severity": "Critical",
+    "slaHours": 2
+  },
+  {
+    "id": "an-003",
+    "category": "Stray Animal Control",
+    "department": "Veterinary & Animal Husbandry Dept",
+    "title": "Stray Cattle Wandering on Arterial Expressway",
+    "severity": "Critical",
+    "slaHours": 4
+  },
+  {
+    "id": "an-004",
+    "category": "Stray Animal Control",
+    "department": "Veterinary & Animal Husbandry Dept",
+    "title": "Injured or Sick Stray Animal Requiring Rescue",
+    "severity": "High",
+    "slaHours": 8
+  },
+  {
+    "id": "an-005",
+    "category": "Stray Animal Control",
+    "department": "Veterinary & Animal Husbandry Dept",
+    "title": "Monkey Menace / Entering Residential Flats",
+    "severity": "Medium",
+    "slaHours": 24
+  },
+  {
+    "id": "an-006",
+    "category": "Stray Animal Control",
+    "department": "Veterinary & Animal Husbandry Dept",
+    "title": "Stray Cattle Tied Illegally on Public Sidewalk",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+
+  {
+    "id": "en-001",
+    "category": "Encroachments & Illegal Structures",
+    "department": "Town Planning & Encroachment Dept",
+    "title": "Illegal Permanent Structure Built on Pedestrian Footpath",
+    "severity": "High",
+    "slaHours": 48
+  },
+  {
+    "id": "en-002",
+    "category": "Encroachments & Illegal Structures",
+    "department": "Town Planning & Encroachment Dept",
+    "title": "Commercial Shop Extending Goods Entirely onto Roadway",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "en-003",
+    "category": "Encroachments & Illegal Structures",
+    "department": "Town Planning & Encroachment Dept",
+    "title": "Dangerous Dilapidated Building at Risk of Collapse",
+    "severity": "Critical",
+    "slaHours": 6
+  },
+  {
+    "id": "en-004",
+    "category": "Encroachments & Illegal Structures",
+    "department": "Town Planning & Encroachment Dept",
+    "title": "Illegal Giant Commercial Hoarding Without Municipal Seal",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "en-005",
+    "category": "Encroachments & Illegal Structures",
+    "department": "Town Planning & Encroachment Dept",
+    "title": "Unauthorized Construction Violating Setback Regulations",
+    "severity": "Medium",
+    "slaHours": 96
+  },
+  {
+    "id": "en-006",
+    "category": "Encroachments & Illegal Structures",
+    "department": "Town Planning & Encroachment Dept",
+    "title": "Encroachment on Natural Water Channel / Nullah",
+    "severity": "Critical",
+    "slaHours": 24
+  },
+
+  {
+    "id": "tr-101",
+    "category": "Public Amenities & Transport",
+    "department": "City Transport & Amenities Dept",
+    "title": "Damaged Bus Stop Shelter Roof / Fallen Metal Sheet",
+    "severity": "Medium",
+    "slaHours": 48
+  },
+  {
+    "id": "tr-102",
+    "category": "Public Amenities & Transport",
+    "department": "City Transport & Amenities Dept",
+    "title": "Missing Bus Route Information Board",
+    "severity": "Low",
+    "slaHours": 96
+  },
+  {
+    "id": "tr-103",
+    "category": "Public Amenities & Transport",
+    "department": "City Transport & Amenities Dept",
+    "title": "Broken Seating Benches at Public Transit Station",
+    "severity": "Low",
+    "slaHours": 72
+  },
+  {
+    "id": "tr-104",
+    "category": "Public Amenities & Transport",
+    "department": "City Transport & Amenities Dept",
+    "title": "Defective Escalator / Elevator at Pedestrian Foot Overbridge",
+    "severity": "High",
+    "slaHours": 24
+  },
+  {
+    "id": "tr-105",
+    "category": "Public Amenities & Transport",
+    "department": "City Transport & Amenities Dept",
+    "title": "Crematorium / Cemetery Facility Infrastructure Breakdown",
+    "severity": "High",
+    "slaHours": 12
+  },
+
+  {
+    "id": "wb-001",
+    "category": "Water Bodies & Conservation",
+    "department": "Environment & Lake Conservation Dept",
+    "title": "Dumping of Construction Waste in Public Lake / Pond",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "wb-002",
+    "category": "Water Bodies & Conservation",
+    "department": "Environment & Lake Conservation Dept",
+    "title": "Raw Untreated Sewage Inflow into Natural Water Body",
+    "severity": "Critical",
+    "slaHours": 12
+  },
+  {
+    "id": "wb-003",
+    "category": "Water Bodies & Conservation",
+    "department": "Environment & Lake Conservation Dept",
+    "title": "Heavy Weeds / Hyacinth Choking Lake Water Surface",
+    "severity": "Medium",
+    "slaHours": 96
+  },
+  {
+    "id": "wb-004",
+    "category": "Water Bodies & Conservation",
+    "department": "Environment & Lake Conservation Dept",
+    "title": "Dead Fish Floating in Public Water Body (Toxic Spill Risk)",
+    "severity": "Critical",
+    "slaHours": 6
+  }
+]

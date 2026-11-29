@@ -1,0 +1,39 @@
+[
+  {
+    "id": "usr-admin-01",
+    "name": "Municipal Commissioner Office",
+    "email": "admin@civicpulse.gov",
+    "passwordHash": "$2a$10$MAzs/Vj5V/QftbzWgfG9YOk3vHe5wruvmG3L1VrJIOQvD.UtPqCj2",
+    "phone": "9876543210",
+    "role": "admin",
+    "department": "Central Municipal Administration",
+    "ward": "All Wards (Metropolitan)",
+    "createdAt": "2026-01-01T08:00:00.000Z"
+  },
+  {
+    "id": "usr-citizen-01",
+    "name": "Rajesh Kumar Sharma",
+    "email": "citizen@example.com",
+    "passwordHash": "$2a$10$HaAaDq6mV2fxiFnBTO8uL.f2gTwrKmKFGyTxuM8s02po2SJOpxu9W",
+    "phone": "9820012345",
+    "role": "citizen",
+    "ward": "Ward 14 - Indiranagar",
+    "address": "Flat 402, Green Glen Apartments, 12th Main Road",
+    "createdAt": "2026-01-10T10:00:00.000Z"
+  },
+  {
+    "id": "usr-mww6y5qq",
+    "name": "Manav Anish Mehta",
+    "email": "09825310259@digilocker.gov.in",
+    "passwordHash": null,
+    "phone": "9825310259",
+    "ward": "Central Municipal Zone",
+    "address": "Bangalore",
+    "role": "citizen",
+    "department": null,
+    "authProvider": "digilocker",
+    "providerId": "09825310259",
+    "digilockerVerified": true,
+    "createdAt": "2026-11-25T14:00:33.938Z"
+  }
+]

@@ -1,0 +1,17 @@
+{
+  "name": "civicpulse",
+  "version": "1.0.0",
+  "private": true,
+  "description": "CivicPulse - Public Grievance and Civic Issue Reporting System with Live Geotagging Camera & Admin Redressal",
+  "engines": {
+    "node": ">=18.0.0"
+  },
+  "scripts": {
+    "start": "node server/index.js",
+    "dev": "node server/index.js",
+    "server": "node server/index.js",
+    "client": "npm --prefix client run dev",
+    "build": "npm --prefix client run build",
+    "test": "npm --prefix server test"
+  }
+}

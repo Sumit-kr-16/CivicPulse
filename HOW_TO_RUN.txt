@@ -1,0 +1,54 @@
+========================================================================
+CIVICPULSE - PUBLIC GRIEVANCE & CIVIC ISSUE REPORTING SYSTEM
+========================================================================
+
+PREREQUISITES:
+- Node.js v18+ (tested on v22/v26 LTS) & npm v9+
+- Optional: Docker Desktop (for `docker compose up --build`)
+
+------------------------------------------------------------------------
+1. QUICKEST LOCAL STARTUP (WINDOWS / TERMINAL)
+------------------------------------------------------------------------
+Windows: Double-click `start.bat` (auto-installs dependencies & builds
+`client/dist` if missing, then opens http://localhost:5000).
+
+Terminal (Windows / Mac / Linux):
+  npm --prefix server install
+  npm --prefix client install
+  npm run build
+  npm start
+Then open: http://localhost:5000
+
+------------------------------------------------------------------------
+2. DOCKER STARTUP
+------------------------------------------------------------------------
+  docker compose up --build
+Frontend (Nginx): http://localhost:3000
+Backend API:      http://localhost:5000
+
+------------------------------------------------------------------------
+3. RUN AUTOMATED TESTS (ISOLATED SQLITE, NEVER TOUCHES SUPABASE)
+------------------------------------------------------------------------
+  npm test
+
+------------------------------------------------------------------------
+4. DEMO LOGIN CREDENTIALS (DEMO_MODE=true)
+------------------------------------------------------------------------
+Admin:            admin@civicpulse.gov       / Admin@123
+Citizen (Email):  citizen@example.com        / Citizen@123
+Citizen (Google): aarav.mehta@gmail.com      / Google@123
+Citizen (Digi):   DL-9820012345              / Digi@123
+Field Worker (W): worker.west@civicpulse.gov / Worker@123
+Field Worker (S): worker.south@civicpulse.gov/ Worker@123
+
+------------------------------------------------------------------------
+5. OPTIONAL ENVIRONMENT VARIABLES (server/.env)
+------------------------------------------------------------------------
+See `server/.env.example` for:
+- `DATABASE_URL` (Supabase PostgreSQL; omit for automatic local SQLite)
+- `DEMO_MODE` (`true` for demo allowlist, `false` for open OTP signup)
+- `STORAGE_PROVIDER=local|s3` (Cloudflare R2 / AWS S3)
+- `GEMINI_API_KEY` (optional AI vision triage; local sharp heuristic fallback)
+- `VAPID_PUBLIC_KEY` / `VAPID_PRIVATE_KEY` (Web Push)
+- `WHATSAPP_*` (Meta Cloud API; test locally via `node server/scripts/simulateWhatsApp.js`)
+========================================================================

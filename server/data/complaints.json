@@ -1,0 +1,156 @@
+[
+  {
+    "id": "CP-2026-1042",
+    "userId": "usr-citizen-01",
+    "userName": "Rajesh Kumar Sharma",
+    "userEmail": "citizen@example.com",
+    "userPhone": "9820012345",
+    "issueId": "rd-001",
+    "issueTitle": "Pothole on Main Arterial Road",
+    "category": "Roads & Footpaths",
+    "department": "Roads & Infrastructure Dept",
+    "severity": "High",
+    "description": "Deep circular pothole right in the center lane near metro pillar 124. Two wheelers are swerving dangerously during evening hours.",
+    "status": "In Progress",
+    "latitude": 19.07609,
+    "longitude": 72.87742,
+    "accuracy": 3.8,
+    "address": "Near Metro Pillar 124, 100 Feet Road, Indiranagar",
+    "ward": "Ward 14 - Indiranagar",
+    "imageUrl": null,
+    "imageThumbUrl": null,
+    "geotagVerified": true,
+    "createdAt": "2026-11-24T01:13:40.733Z",
+    "updatedAt": "2026-11-25T07:13:40.733Z",
+    "timeline": [
+      {
+        "status": "Submitted",
+        "title": "Grievance Registered",
+        "comment": "Citizen submitted grievance with verified GPS coordinates.",
+        "timestamp": "2026-11-24T01:13:40.733Z",
+        "actor": "Rajesh Kumar Sharma (Citizen)"
+      },
+      {
+        "status": "Under Review",
+        "title": "Assigned to Ward Engineer",
+        "comment": "Dispatched to Junior Engineer Road Works (Ward 14) for physical inspection.",
+        "timestamp": "2026-11-24T13:13:40.733Z",
+        "actor": "Admin / Control Room"
+      },
+      {
+        "status": "In Progress",
+        "title": "Asphalt Patching Crew Dispatched",
+        "comment": "Cold-mix asphalt patch team scheduled for night shift paving.",
+        "timestamp": "2026-11-25T07:13:40.733Z",
+        "actor": "Executive Engineer (Roads)"
+      }
+    ],
+    "adminNotes": "High-density corridor. Material allocation order #AP-884 issued.",
+    "resolutionProof": null
+  },
+  {
+    "id": "CP-2026-1038",
+    "userId": "usr-citizen-01",
+    "userName": "Rajesh Kumar Sharma",
+    "userEmail": "citizen@example.com",
+    "userPhone": "9820012345",
+    "issueId": "lt-001",
+    "issueTitle": "Streetlight Not Functioning at Night",
+    "category": "Street Lighting & Electrical",
+    "department": "Electricity & Public Lighting Dept",
+    "severity": "Medium",
+    "description": "Pole #L-42 light repaired and restored with new LED driver.",
+    "status": "Resolved",
+    "latitude": 19.08215,
+    "longitude": 72.88451,
+    "accuracy": 4.2,
+    "address": "Opposite Community Park Gate 2, 7th Cross",
+    "ward": "Ward 14 - Indiranagar",
+    "imageUrl": null,
+    "imageThumbUrl": null,
+    "geotagVerified": true,
+    "createdAt": "2026-11-23T13:13:40.733Z",
+    "updatedAt": "2026-11-24T23:13:40.733Z",
+    "timeline": [
+      {
+        "status": "Submitted",
+        "title": "Grievance Registered",
+        "comment": "Geotagged complaint logged by citizen.",
+        "timestamp": "2026-11-23T13:13:40.733Z",
+        "actor": "Rajesh Kumar Sharma (Citizen)"
+      },
+      {
+        "status": "In Progress",
+        "title": "Lineman Inspection",
+        "comment": "Cable continuity verified and faulty ballast replaced.",
+        "timestamp": "2026-11-24T13:13:40.733Z",
+        "actor": "Assistant Lineman (BESCOM)"
+      },
+      {
+        "status": "Resolved",
+        "title": "Streetlight Operational",
+        "comment": "Luminaire tested and light intensity verified at 65 lux.",
+        "timestamp": "2026-11-24T23:13:40.733Z",
+        "actor": "Junior Engineer (Lighting)"
+      }
+    ],
+    "adminNotes": "LED driver replaced under AMC warranty.",
+    "resolutionProof": null
+  },
+  {
+    "id": "CP-2026-1015",
+    "userId": "usr-citizen-01",
+    "userName": "Rajesh Kumar Sharma",
+    "userEmail": "citizen@example.com",
+    "userPhone": "9820012345",
+    "issueId": "wt-001",
+    "issueTitle": "Underground Sewer Line Overflowing on Street",
+    "category": "Water Supply & Sewerage",
+    "department": "Water Supply & Sewerage Board",
+    "severity": "Critical",
+    "description": "Sewage manhole backed up overflowing into pedestrian walkway near vegetable market.",
+    "status": "Resolved",
+    "latitude": 19.07123,
+    "longitude": 72.87118,
+    "accuracy": 2.9,
+    "address": "Old Market Road, Corner of Fruit Market",
+    "ward": "Ward 11 - South Market",
+    "imageUrl": null,
+    "imageThumbUrl": null,
+    "geotagVerified": true,
+    "createdAt": "2026-11-21T13:13:40.733Z",
+    "updatedAt": "2026-11-25T05:13:40.733Z",
+    "timeline": [
+      {
+        "status": "Submitted",
+        "title": "Grievance Registered",
+        "comment": "Critical sanitary overflow reported with GPS timestamp.",
+        "timestamp": "2026-11-21T13:13:40.733Z",
+        "actor": "Rajesh Kumar Sharma (Citizen)"
+      },
+      {
+        "status": "In Progress",
+        "title": "Super-Sucker Suction Jetting Deployed",
+        "comment": "Emergency jetting truck de-silted 180m stormwater/sewer culvert.",
+        "timestamp": "2026-11-23T13:13:40.733Z",
+        "actor": "Asst Engineer BWSSB"
+      },
+      {
+        "status": "Resolved",
+        "title": "Culvert Unblocked & Disinfected",
+        "comment": "Blockage cleared, new heavy-duty precast RCC lid seated and area sanitized.",
+        "timestamp": "2026-11-25T05:13:40.733Z",
+        "actor": "Ward Inspector"
+      }
+    ],
+    "adminNotes": "Super-sucker unit vehicle #KA-03-GA-4412 utilized. Debris removed: 1.4 tonnes.",
+    "resolutionProof": {
+      "resolvedImageUrl": null,
+      "resolvedAt": "2026-11-25T05:13:40.733Z",
+      "resolvedLatitude": 19.07125,
+      "resolvedLongitude": 72.8712,
+      "adminEmail": "admin@civicpulse.gov",
+      "notes": "Cleared complete conduit line, high-pressure jetting performed and sealed with leakproof composite slab."
+    }
+  }
+]

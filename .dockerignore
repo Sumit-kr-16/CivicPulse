@@ -1,0 +1,10 @@
+node_modules/
+.git/
+.env
+server/.env
+client/.env
+*.db
+*.db-*
+client/dist/
+server/uploads/
+*.log

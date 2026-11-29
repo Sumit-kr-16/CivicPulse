@@ -1,0 +1,53 @@
+# Dependencies
+node_modules/
+server/node_modules/
+client/node_modules/
+
+# Environment variables & API keys (keep .env.example templates)
+.env
+.env.*
+*.env
+server/.env*
+client/.env*
+!.env.example
+!server/.env.example
+!client/.env.example
+
+# Secrets, private keys, certificates & credential files
+*.pem
+*.key
+*.p12
+*.pfx
+*.jks
+*.keystore
+*.crt
+credentials.json
+client_secret*.json
+*serviceAccount*.json
+firebase-adminsdk*.json
+.secrets/
+secrets/
+
+# Logs & OS / IDE files
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local SQLite databases, dumps & git bundles
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.bak
+*.bundle
+server/data/civicpulse.db*
+server/data/test-civicpulse.db*
+*.test.db*
+
+# Build artifacts & user uploads
+client/dist/
+server/uploads/
+!server/uploads/.gitkeep
