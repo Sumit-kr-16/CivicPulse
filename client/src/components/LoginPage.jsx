@@ -307,13 +307,6 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
               </div>
             </div>
           </div>
-
-          <div className="px-10 xl:px-12 pb-8">
-            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
-              <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-              94.2% SLA Resolution Rate • GIGW / CPGRAMS Standard
-            </div>
-          </div>
         </aside>
 
         {/* Right Auth Panel */}
