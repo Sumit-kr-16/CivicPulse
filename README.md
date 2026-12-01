@@ -2,6 +2,12 @@
 
 > **Community / Societal Project (1BCP308)** — Full-stack Web, Mobile-Responsive & Offline-First PWA platform modeled after **Indian Government Portal Standards (GIGW / CPGRAMS)** for GPS-verified civic issue reporting, multi-tenant regional geo-sharding, Uber H3 nearest-office routing, AI vision triage, geofenced field-worker resolution, SLA escalation, WhatsApp bot intake, and DPDP Act 2023 compliance.
 
+### Live Production Deployment
+- **Live Website:** [https://civicpulse-production.up.railway.app](https://civicpulse-production.up.railway.app)
+- **Health Endpoint:** [https://civicpulse-production.up.railway.app/api/health](https://civicpulse-production.up.railway.app/api/health)
+- **GitHub Repository:** [https://github.com/Sumit-kr-16/CivicPulse](https://github.com/Sumit-kr-16/CivicPulse) (`main` branch auto-deploys to **Railway** via `railway.json`)
+- **Production Stack:** Railway (Node 18+ / Port `5000`), Supabase PostgreSQL (`DATABASE_URL` + DB-backed `media_files` upload persistence), `DEMO_MODE=false` (open Email OTP registration), and Official Gmail REST API over HTTPS (`GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`).
+
 ---
 
 ## System Architecture
