@@ -17,12 +17,7 @@ export default function PublicTrackView({ ticketId, onBack }) {
 
   return (
     <div className="min-h-screen bg-[#F1F5F9] text-slate-900">
-      <div className="h-1 flex">
-        <div className="flex-1 bg-[#FF9933]" />
-        <div className="flex-1 bg-white" />
-        <div className="flex-1 bg-[#138808]" />
-      </div>
-      <header className="bg-[#0F2D52] text-white py-3 px-4 sm:px-8">
+      <header className="bg-[#0F2D52] text-white py-3 px-4 sm:px-8 sticky top-0 z-40">
         <div className="max-w-3xl mx-auto flex items-center justify-between">
           <div className="flex items-center gap-2.5">
             <ShieldCheck className="w-6 h-6 text-sky-300" />

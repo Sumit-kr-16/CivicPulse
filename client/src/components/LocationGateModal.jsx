@@ -32,13 +32,6 @@ export default function LocationGateModal({ allowClose = false }) {
   return (
     <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
       <div className="bg-white dark:bg-slate-800 border border-slate-300 dark:border-slate-700 rounded-xl w-full max-w-lg overflow-hidden shadow-xl">
-        {/* Official Tricolor Accent */}
-        <div className="h-1 flex">
-          <div className="flex-1 bg-[#FF9933]" />
-          <div className="flex-1 bg-white" />
-          <div className="flex-1 bg-[#138808]" />
-        </div>
-
         <div className="p-6 space-y-5">
           <div className="flex items-start justify-between gap-3">
             <div className="flex items-center gap-3">

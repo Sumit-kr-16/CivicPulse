@@ -4,11 +4,6 @@ import { ShieldCheck, Sun, Moon } from 'lucide-react';
 export function GovPortalHeader({ darkMode = false, setDarkMode }) {
   return (
     <header className="sticky top-0 z-40">
-      <div className="h-1 flex">
-        <div className="flex-1 bg-[#FF9933]" />
-        <div className="flex-1 bg-white dark:bg-slate-800" />
-        <div className="flex-1 bg-[#138808]" />
-      </div>
       <div className="bg-[#0F2D52] dark:bg-slate-900 text-white py-3 px-4 sm:px-8 border-b border-slate-800 transition-colors">
         <div className="max-w-5xl mx-auto flex items-center justify-between gap-4">
           <div className="flex items-center gap-3">

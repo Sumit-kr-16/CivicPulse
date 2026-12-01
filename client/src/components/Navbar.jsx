@@ -57,12 +57,6 @@ export default function Navbar({
 
   return (
     <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 transition-colors">
-      {/* Official Government Tricolor Ribbon */}
-      <div className="h-1 flex">
-        <div className="flex-1 bg-[#FF9933]" />
-        <div className="flex-1 bg-slate-100 dark:bg-slate-800" />
-        <div className="flex-1 bg-[#138808]" />
-      </div>
       <div className="max-w-7xl mx-auto px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-3">
         {/* Brand Logo & Name */}
         <div className="flex items-center gap-2.5 min-w-0 flex-shrink-0">
