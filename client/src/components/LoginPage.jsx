@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, ShieldCheck, CheckCircle2, AlertCircle, MapPin, Camera, Clock, Sun, Moon } from 'lucide-react';
+import { Shield, ShieldCheck, CheckCircle2, AlertCircle, MapPin, Camera, Clock } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { GovPortalHeader, GovPortalFooter } from './auth/GovPortalChrome';
@@ -254,38 +254,30 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
   };
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#F8FAFC] text-slate-900'} flex flex-col lg:flex-row transition-colors`}>
-      {/* Mobile Header */}
-      <div className="lg:hidden">
-        <GovPortalHeader darkMode={darkMode} setDarkMode={setDarkMode} />
-      </div>
+    <div className={`min-h-screen ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#F8FAFC] text-slate-900'} flex flex-col transition-colors`}>
+      {/* Unified Top Header */}
+      <GovPortalHeader darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      {/* Desktop Left Brand & Trust Panel */}
-      <aside className="hidden lg:flex lg:w-[44%] xl:w-[42%] bg-[#0F2D52] dark:bg-slate-900 text-white flex-col justify-between relative overflow-hidden border-r border-slate-800">
-        <div>
-          <div className="h-1.5 flex">
-            <div className="flex-1 bg-[#FF9933]" />
-            <div className="flex-1 bg-white" />
-            <div className="flex-1 bg-[#138808]" />
-          </div>
-
+      <div className="flex-1 flex flex-col lg:flex-row">
+        {/* Desktop Left Brand & Trust Panel */}
+        <aside className="hidden lg:flex lg:w-[44%] xl:w-[42%] bg-[#0F2D52] dark:bg-slate-900 text-white flex-col justify-between relative overflow-hidden border-r border-slate-800">
           <div className="p-10 xl:p-12 space-y-8">
             <div className="flex items-center gap-3">
               <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
                 <ShieldCheck className="w-6 h-6 text-white" />
               </div>
               <div>
-                <h1 className="text-xl font-bold tracking-tight">CivicPulse</h1>
+                <h2 className="text-xl font-bold tracking-tight">CivicPulse</h2>
                 <p className="text-xs text-blue-200 dark:text-slate-400">
-                  Municipal Public Grievance Portal
+                  Official Grievance Portal
                 </p>
               </div>
             </div>
 
             <div className="space-y-3">
-              <h2 className="text-3xl font-extrabold tracking-tight leading-tight">
+              <h3 className="text-3xl font-extrabold tracking-tight leading-tight">
                 Transparent Civic Redressal, Geo-Verified in Real Time
-              </h2>
+              </h3>
               <p className="text-sm text-slate-300 leading-relaxed max-w-md">
                 Report neighborhood issues with live GPS evidence, track ward-level resolution, and verify completed fixes within 48 hours.
               </p>
@@ -295,55 +287,36 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
               <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
                 <MapPin className="w-5 h-5 text-sky-300 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-xs font-bold text-white">GPS &amp; H3 Nearest-Office Routing</h3>
+                  <h4 className="text-xs font-bold text-white">GPS &amp; H3 Nearest-Office Routing</h4>
                   <p className="text-xs text-slate-300 mt-0.5">Issues automatically route to the closest municipal ward office.</p>
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
                 <Camera className="w-5 h-5 text-emerald-300 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-xs font-bold text-white">Live Geotagged Verification</h3>
+                  <h4 className="text-xs font-bold text-white">Live Geotagged Verification</h4>
                   <p className="text-xs text-slate-300 mt-0.5">Camera evidence with &le;50m field-worker geofenced proof.</p>
                 </div>
               </div>
               <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
                 <Clock className="w-5 h-5 text-amber-300 flex-shrink-0 mt-0.5" />
                 <div>
-                  <h3 className="text-xs font-bold text-white">48h Citizen Verification &amp; SLA</h3>
+                  <h4 className="text-xs font-bold text-white">48h Citizen Verification &amp; SLA</h4>
                   <p className="text-xs text-slate-300 mt-0.5">Confirm fixes or reopen tickets with automatic L1/L2 escalation.</p>
                 </div>
               </div>
             </div>
           </div>
-        </div>
 
-        <div className="px-10 xl:px-12 pb-8">
-          <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
-            <CheckCircle2 className="w-4 h-4 text-emerald-300" />
-            94.2% SLA Resolution Rate • GIGW / CPGRAMS Standard
+          <div className="px-10 xl:px-12 pb-8">
+            <div className="inline-flex items-center gap-2 px-4 py-2 rounded-full bg-emerald-500/20 border border-emerald-400/30 text-emerald-200 text-xs font-semibold">
+              <CheckCircle2 className="w-4 h-4 text-emerald-300" />
+              94.2% SLA Resolution Rate • GIGW / CPGRAMS Standard
+            </div>
           </div>
-        </div>
-      </aside>
+        </aside>
 
-      {/* Right Auth Panel */}
-      <div className="flex-1 flex flex-col justify-between">
-        <div className="hidden lg:flex items-center justify-end gap-3 px-8 pt-6">
-          <span className="text-[11px] font-semibold px-3 py-1.5 rounded-full bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-slate-600 dark:text-slate-300">
-            Official Citizen &amp; Officer Access
-          </span>
-          {typeof setDarkMode === 'function' && (
-            <button
-              type="button"
-              onClick={() => setDarkMode(!darkMode)}
-              className="p-2 rounded-xl bg-white dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-800 border border-slate-200 dark:border-slate-700 text-slate-700 dark:text-slate-200 transition-colors"
-              title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-              aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-            >
-              {darkMode ? <Sun className="w-4 h-4 text-amber-400" /> : <Moon className="w-4 h-4 text-slate-600" />}
-            </button>
-          )}
-        </div>
-
+        {/* Right Auth Panel */}
         <div className="flex-1 flex flex-col justify-center py-8 px-4 sm:px-8">
           <div className="w-full max-w-md mx-auto">
             <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-7 shadow-lg shadow-slate-200/50 dark:shadow-none space-y-5 transition-colors">
@@ -452,14 +425,10 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
           </div>
         </div>
       </div>
+    </div>
 
-      <div className="lg:hidden">
-          <GovPortalFooter />
-        </div>
-        <div className="hidden lg:block pb-5 text-center text-[11px] text-slate-500 dark:text-slate-400">
-          CivicPulse Public Grievance &amp; Redressal Portal • Designed for Municipal Governance &amp; Citizen Services
-        </div>
-      </div>
+      {/* Unified Footer */}
+      <GovPortalFooter />
 
       <OAuthModals
         oauthModal={oauthModal}

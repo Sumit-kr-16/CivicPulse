@@ -8,6 +8,7 @@ import ReportIssueModal from './components/ReportIssueModal';
 import ComplaintDetailsModal from './components/ComplaintDetailsModal';
 import GeotagCamera from './components/GeotagCamera';
 import LoginPage from './components/LoginPage';
+import { GovPortalFooter } from './components/auth/GovPortalChrome';
 import LocationGateModal from './components/LocationGateModal';
 import PublicTrackView from './components/PublicTrackView';
 import { api } from './utils/api';
@@ -415,15 +416,8 @@ export default function App() {
         </main>
       )}
 
-      {/* Footer */}
-      <footer className="bg-white dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 py-4 px-6 text-center text-xs text-slate-500 dark:text-slate-400 transition-colors">
-        <p>
-          CivicPulse © 2026 • Municipal Public Grievance & Civic Issue Reporting System
-        </p>
-        <p className="text-[11px] text-slate-400 dark:text-slate-500 mt-0.5">
-          Live Geotagging Camera • 150+ Standard Civic Issues • Administrative Task Resolution
-        </p>
-      </footer>
+      {/* Unified Footer */}
+      <GovPortalFooter />
 
       {/* Modals */}
       {showReportModal && !isAdmin && (

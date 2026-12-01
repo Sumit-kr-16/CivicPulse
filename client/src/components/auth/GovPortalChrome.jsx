@@ -52,8 +52,23 @@ export function GovPortalHeader({ darkMode = false, setDarkMode }) {
 
 export function GovPortalFooter() {
   return (
-    <footer className="bg-[#0F2D52] dark:bg-slate-900 text-blue-100 dark:text-slate-400 text-[11px] py-3 px-4 text-center border-t border-slate-800 transition-colors">
-      CivicPulse Public Grievance &amp; Redressal Portal • Designed for Municipal Governance &amp; Citizen Services
+    <footer className="bg-[#0F2D52] dark:bg-slate-900 text-blue-100 dark:text-slate-300 border-t border-slate-800 transition-colors">
+      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-[11px]">
+        <div className="flex items-center gap-2 text-center sm:text-left">
+          <ShieldCheck className="w-4 h-4 text-sky-300 flex-shrink-0 hidden sm:block" />
+          <div>
+            <span className="font-bold text-white">CivicPulse © 2026</span>
+            <span className="text-blue-200/80 dark:text-slate-400">
+              {' '}• Municipal Public Grievance &amp; Civic Issue Redressal Portal
+            </span>
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center justify-center gap-2 text-[10px] font-medium text-blue-200 dark:text-slate-400">
+          <span className="px-2 py-0.5 rounded bg-white/10 border border-white/15">GPS Verified</span>
+          <span className="px-2 py-0.5 rounded bg-white/10 border border-white/15">H3 Ward Routing</span>
+          <span className="px-2 py-0.5 rounded bg-white/10 border border-white/15">GIGW / DPDP 2023</span>
+        </div>
+      </div>
     </footer>
   );
 }
