@@ -11,21 +11,18 @@ const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
 
 export default function LoginPage({ darkMode = false, setDarkMode }) {
-  const { login, register, loginWithGoogle, loginWithDigiLocker, demoLogin } = useAuth();
+  const { login, register, loginWithGoogle, demoLogin } = useAuth();
 
   const [activeTab, setActiveTab] = useState('login');
   const [authProviders, setAuthProviders] = useState({
     demoMode: true,
-    google: { mode: 'sandbox' },
-    digilocker: { mode: 'sandbox' }
+    google: { mode: 'sandbox' }
   });
   const [dpdpConsent, setDpdpConsent] = useState(false);
   const [oauthModal, setOauthModal] = useState(null);
   const [modalError, setModalError] = useState(null);
   const [googleEmail, setGoogleEmail] = useState('');
   const [googlePassword, setGooglePassword] = useState('');
-  const [digiId, setDigiId] = useState('');
-  const [digiPin, setDigiPin] = useState('');
 
   useEffect(() => {
     api.getAuthProviders().then(setAuthProviders).catch(() => {});
@@ -234,16 +231,6 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
     setOauthModal('google');
   };
 
-  const handleOpenDigiLocker = () => {
-    setError(null);
-    setModalError(null);
-    if (authProviders.digilocker?.mode === 'live') {
-      window.location.href = '/api/auth/digilocker';
-      return;
-    }
-    setOauthModal('digilocker');
-  };
-
   const handleGoogleSubmit = async e => {
     e.preventDefault();
     setModalError(null);
@@ -261,28 +248,6 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
       setOauthModal(null);
     } catch (err) {
       setModalError(err.message || 'Google sign-in failed');
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const handleDigiLockerSubmit = async e => {
-    e.preventDefault();
-    setModalError(null);
-    if (!digiId || digiId.trim().length < 4) {
-      setModalError('Please enter a valid DigiLocker ID (e.g. DL-9820012345).');
-      return;
-    }
-    if (!digiPin) {
-      setModalError('Please enter your DigiLocker PIN / Password.');
-      return;
-    }
-    setLoading(true);
-    try {
-      await loginWithDigiLocker({ digilockerId: digiId.trim(), pin: digiPin });
-      setOauthModal(null);
-    } catch (err) {
-      setModalError(err.message || 'DigiLocker verification failed');
     } finally {
       setLoading(false);
     }
@@ -338,7 +303,6 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
             {(activeTab === 'login' || activeTab === 'register') && (
               <OAuthProviderButtons
                 handleOpenGoogle={handleOpenGoogle}
-                handleOpenDigiLocker={handleOpenDigiLocker}
                 loading={loading}
               />
             )}
@@ -395,7 +359,7 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
 
             <div className="pt-3 text-center text-[11px] text-slate-500 dark:text-slate-400 border-t border-slate-200 dark:border-slate-700">
               <span>
-                Municipal Security Portal • Email, Google &amp; DigiLocker Citizen Authentication
+                Municipal Security Portal • Email &amp; Google Citizen Authentication
               </span>
             </div>
           </div>
@@ -414,11 +378,6 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
         googlePassword={googlePassword}
         setGooglePassword={setGooglePassword}
         handleGoogleSubmit={handleGoogleSubmit}
-        digiId={digiId}
-        setDigiId={setDigiId}
-        digiPin={digiPin}
-        setDigiPin={setDigiPin}
-        handleDigiLockerSubmit={handleDigiLockerSubmit}
         loading={loading}
       />
     </div>

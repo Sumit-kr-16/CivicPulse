@@ -65,7 +65,6 @@ export function ApprovedDemoCredentialsBox() {
       </span>
       <p><strong className="text-slate-900 dark:text-white">Email:</strong> citizen@example.com / Citizen@123</p>
       <p><strong className="text-slate-900 dark:text-white">Google:</strong> aarav.mehta@gmail.com / Google@123</p>
-      <p><strong className="text-slate-900 dark:text-white">DigiLocker:</strong> DL-9820012345 / Digi@123</p>
       <p><strong className="text-slate-900 dark:text-white">Field Worker:</strong> worker.west@civicpulse.gov / Worker@123</p>
     </div>
   );
