@@ -7,6 +7,7 @@
 - **Health Endpoint:** [https://civicpulse-production.up.railway.app/api/health](https://civicpulse-production.up.railway.app/api/health)
 - **GitHub Repository:** [https://github.com/Sumit-kr-16/CivicPulse](https://github.com/Sumit-kr-16/CivicPulse) (`main` branch auto-deploys to **Railway** via `railway.json`)
 - **Production Stack:** Railway (Node 18+ / Port `5000`), Supabase PostgreSQL (`DATABASE_URL` + DB-backed `media_files` upload persistence), `DEMO_MODE=false` (open Email OTP registration), and Official Gmail REST API over HTTPS (`GMAIL_CLIENT_ID`, `GMAIL_CLIENT_SECRET`, `GMAIL_REFRESH_TOKEN`).
+- **How to Verify / Inspect Live Site (for AI Agents & Devs):** Terminal commands run in a no-network sandbox by default; to check the live deployment, run HTTP probes outside the sandbox (e.g. `Invoke-RestMethod https://civicpulse-production.up.railway.app/api/health` or `curl`) or use `/browser` to open and inspect the live UI visually.
 
 ---
 
