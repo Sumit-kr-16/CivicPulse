@@ -13,7 +13,6 @@ import {
   CheckCircle2,
   ChevronLeft
 } from 'lucide-react';
-import { ApprovedDemoCredentialsBox } from './DemoCredentialsPanel';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 
@@ -168,8 +167,6 @@ export default function EmailAuthForm({
             </>
           )}
         </button>
-
-        {activeTab === 'login' && <ApprovedDemoCredentialsBox />}
       </form>
     );
   }
