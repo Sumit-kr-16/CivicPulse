@@ -216,19 +216,6 @@ export default function Navbar({
             )}
           </div>
 
-          {/* Dark / Light Mode Toggle */}
-          <button
-            onClick={() => setDarkMode(!darkMode)}
-            className="p-1.5 sm:p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
-            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
-          >
-            {darkMode ? (
-              <Sun className="w-4 h-4 text-amber-400" />
-            ) : (
-              <Moon className="w-4 h-4 text-slate-600" />
-            )}
-          </button>
-
           {/* Active Region / Shard Switcher */}
           {region && (
             <button
@@ -322,6 +309,20 @@ export default function Navbar({
               </button>
             </div>
           )}
+
+          {/* Dark / Light Mode Toggle (Rightmost Corner) */}
+          <button
+            onClick={() => setDarkMode(!darkMode)}
+            className="p-1.5 sm:p-2 rounded-xl text-slate-500 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors flex-shrink-0"
+            title={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+            aria-label={darkMode ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+          >
+            {darkMode ? (
+              <Sun className="w-4 h-4 text-amber-400" />
+            ) : (
+              <Moon className="w-4 h-4 text-slate-600" />
+            )}
+          </button>
         </div>
       </div>
 
