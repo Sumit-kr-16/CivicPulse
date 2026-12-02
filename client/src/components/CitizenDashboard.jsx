@@ -72,10 +72,6 @@ export default function CitizenDashboard({
       <div className={`bg-[#0F2D52] rounded-xl ${isMobile ? 'p-4' : 'p-6 sm:p-7'} text-white shadow-sm border border-[#1a4070] relative overflow-hidden`}>
         <div className={`relative z-10 flex ${isMobile ? 'flex-col gap-4' : 'flex-col sm:flex-row sm:items-center justify-between gap-6'}`}>
           <div className="space-y-1.5">
-            <div className="inline-flex items-center gap-2 px-2.5 py-1 rounded bg-white/10 text-[11px] font-semibold text-blue-100 border border-white/15">
-              <ShieldCheck className="w-3.5 h-3.5 text-blue-200" />
-              Citizen Grievance Redressal Portal
-            </div>
             <h1 className={`${isMobile ? 'text-xl' : 'text-2xl'} font-bold tracking-tight`}>
               Welcome, {user?.name || 'Citizen'}
             </h1>
