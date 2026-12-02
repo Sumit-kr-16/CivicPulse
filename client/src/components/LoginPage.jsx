@@ -387,7 +387,46 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
           </div>
         </section>
 
-        {/* 2. About Our Website + Civic Photography */}
+        {/* 2. Check Your Issue by Unique ID */}
+        <section className="w-full px-4 sm:px-8 lg:px-12">
+          <form
+            onSubmit={handleQuickTrack}
+            className="bg-[#003366] dark:bg-slate-900 border border-[#002244] dark:border-slate-700 rounded-xl p-6 sm:p-10 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"
+          >
+            <div className="space-y-1.5">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                Public Grievance Tracker • No Login Required
+              </span>
+              <h2 className="text-xl sm:text-2xl font-bold">
+                Check Your Issue Status by Unique Ticket ID
+              </h2>
+              <p className="text-xs sm:text-sm text-blue-100/85">
+                Enter your CivicPulse Ticket ID (e.g. CP-2026-1001) to view real-time status and officer updates.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto md:min-w-[460px]">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-blue-200/70 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={trackTicketInput}
+                  onChange={e => setTrackTicketInput(e.target.value)}
+                  placeholder="Enter Unique ID (e.g. CP-2026-1001)"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-white/10 border border-white/25 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-sky-400"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-5 py-2.5 rounded-lg bg-[#E65100] hover:bg-[#cf4900] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 flex-shrink-0"
+              >
+                <span>Track Issue</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* 3. About Our Website + Civic Photography */}
         <section className="w-full px-4 sm:px-8 lg:px-12 space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-10 shadow-sm space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
@@ -496,45 +535,6 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
               </div>
             </div>
           </div>
-        </section>
-
-        {/* 3. Check Your Issue by Unique ID */}
-        <section className="w-full px-4 sm:px-8 lg:px-12">
-          <form
-            onSubmit={handleQuickTrack}
-            className="bg-[#003366] dark:bg-slate-900 border border-[#002244] dark:border-slate-700 rounded-xl p-6 sm:p-10 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"
-          >
-            <div className="space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
-                Public Grievance Tracker • No Login Required
-              </span>
-              <h2 className="text-xl sm:text-2xl font-bold">
-                Check Your Issue Status by Unique Ticket ID
-              </h2>
-              <p className="text-xs sm:text-sm text-blue-100/85">
-                Enter your CivicPulse Ticket ID (e.g. CP-2026-1001) to view real-time status and officer updates.
-              </p>
-            </div>
-            <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto md:min-w-[460px]">
-              <div className="relative flex-1">
-                <Search className="w-4 h-4 text-blue-200/70 absolute left-3 top-1/2 -translate-y-1/2" />
-                <input
-                  type="text"
-                  value={trackTicketInput}
-                  onChange={e => setTrackTicketInput(e.target.value)}
-                  placeholder="Enter Unique ID (e.g. CP-2026-1001)"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-white/10 border border-white/25 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-sky-400"
-                />
-              </div>
-              <button
-                type="submit"
-                className="px-5 py-2.5 rounded-lg bg-[#E65100] hover:bg-[#cf4900] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 flex-shrink-0"
-              >
-                <span>Track Issue</span>
-                <ArrowRight className="w-4 h-4" />
-              </button>
-            </div>
-          </form>
         </section>
 
         {/* 4. Login / Registration Section (Balanced 2-Column Visual + Auth Card) */}
