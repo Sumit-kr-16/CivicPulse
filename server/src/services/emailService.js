@@ -40,7 +40,13 @@ function getSenderEmail() {
   return process.env.SMTP_FROM_EMAIL || process.env.GMAIL_USER || process.env.SMTP_USER || 'noreply@civicpulse.gov';
 }
 
+function isEmailSuppressed() {
+  if (process.env.DISABLE_LIVE_EMAIL === 'true') return true;
+  return process.env.NODE_ENV === 'test' && process.env.ALLOW_TEST_EMAILS !== 'true';
+}
+
 export function isLiveEmailActive() {
+  if (isEmailSuppressed()) return false;
   return Boolean(
     (process.env.GMAIL_CLIENT_ID && process.env.GMAIL_CLIENT_SECRET && process.env.GMAIL_REFRESH_TOKEN) ||
       process.env.BREVO_API_KEY ||
@@ -240,6 +246,10 @@ export async function sendMailOtp(email, code, purpose = 'verification') {
     </div>
   `;
 
+  if (isEmailSuppressed()) {
+    return { delivered: false, provider: 'test-suppressed' };
+  }
+
   try {
     const httpsProvider = await sendViaHttpsApi({ to: email.trim(), subject, text, html });
     if (httpsProvider) {
@@ -285,7 +295,7 @@ export function sendOfficeAlertEmail(complaint, routedOffice) {
       `\n  -> Maps Link      : ${routedOffice.mapsUrl}\n`
   );
 
-  if (!routedOffice.email) return;
+  if (!routedOffice.email || isEmailSuppressed()) return;
 
   const subject = `[CivicPulse Alert] ${complaint.id}: ${complaint.issueTitle} (${routedOffice.distanceMeters}m ${routedOffice.bearingFromOffice})`;
   const text =
