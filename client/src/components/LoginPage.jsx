@@ -387,19 +387,35 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
           </div>
         </section>
 
-        {/* 2. About Our Website */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+        {/* 2. About Our Website + Civic Photography */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
           <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="space-y-2 max-w-3xl">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-[#E65100]">
-                About CivicPulse
-              </span>
-              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
-                Centralized Municipal Public Grievance Redressal &amp; Ward Monitoring
-              </h2>
-              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
-                CivicPulse connects citizens directly with municipal ward offices. Report neighborhood infrastructure issues using geotagged photos and multilingual voice or text descriptions, track live repair progress, and verify completed work within 48 hours.
-              </p>
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
+              <div className="lg:col-span-7 space-y-3">
+                <span className="text-[11px] font-bold uppercase tracking-wider text-[#E65100]">
+                  About CivicPulse
+                </span>
+                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                  Centralized Municipal Public Grievance Redressal &amp; Ward Monitoring
+                </h2>
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  CivicPulse connects citizens directly with municipal ward offices. Report neighborhood infrastructure issues using geotagged photos and multilingual voice or text descriptions, track live repair progress, and verify completed work within 48 hours.
+                </p>
+              </div>
+              <div className="lg:col-span-5">
+                <div className="relative rounded-xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 shadow-sm h-48 sm:h-56">
+                  <img
+                    src="/slides/municipal-engineers.jpg"
+                    alt="Municipal engineers inspecting repaired urban road infrastructure"
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#001a33]/85 via-transparent to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-3.5 text-white">
+                    <p className="text-xs font-bold">On-Site Municipal Verification</p>
+                    <p className="text-[11px] text-blue-100/90">Field engineers inspect and close ward repairs with geofenced proof.</p>
+                  </div>
+                </div>
+              </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
@@ -448,6 +464,37 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
                 </div>
               </div>
             </div>
+
+            {/* Visual Civic Categories Grid */}
+            <div className="space-y-3 pt-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400">
+                Supported Municipal Departments &amp; Issue Categories
+              </p>
+              <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+                {CIVIC_SLIDES.map((item, idx) => (
+                  <div
+                    key={idx}
+                    className="rounded-xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 bg-[#F5F7FA] dark:bg-slate-800/70 group"
+                  >
+                    <div className="h-28 overflow-hidden">
+                      <img
+                        src={item.src}
+                        alt={item.category}
+                        className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-300"
+                      />
+                    </div>
+                    <div className="p-2.5">
+                      <span className="text-[10px] font-bold uppercase tracking-wider text-[#E65100] block">
+                        {item.category}
+                      </span>
+                      <p className="text-xs font-bold text-slate-900 dark:text-white truncate mt-0.5">
+                        {item.title}
+                      </p>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
           </div>
         </section>
 
@@ -490,10 +537,52 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
           </form>
         </section>
 
-        {/* 4. Login / Registration Section */}
-        <section id="auth-section" className="max-w-6xl mx-auto px-4 sm:px-6 scroll-mt-28">
-          <div className="w-full max-w-md mx-auto">
-            <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-7 shadow-sm space-y-5 transition-colors">
+        {/* 4. Login / Registration Section (Balanced 2-Column Visual + Auth Card) */}
+        <section id="auth-section" className="max-w-6xl mx-auto px-4 sm:px-6 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+            {/* Left Visual Showcase Card */}
+            <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 rounded-xl overflow-hidden shadow-sm flex flex-col justify-between">
+              <div className="relative h-64 sm:h-72 lg:h-80">
+                <img
+                  src="/slides/citizen-reporting.jpg"
+                  alt="Citizen capturing geotagged civic issue photo on smartphone"
+                  className="w-full h-full object-cover"
+                />
+                <div className="absolute inset-0 bg-gradient-to-t from-[#001a33]/85 via-[#001a33]/20 to-transparent" />
+                <div className="absolute bottom-0 left-0 right-0 p-5 text-white space-y-1">
+                  <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded bg-[#137333] text-white">
+                    Empowering Citizens
+                  </span>
+                  <h3 className="text-lg font-extrabold">
+                    Snap, Speak &amp; Submit in Under 60 Seconds
+                  </h3>
+                </div>
+              </div>
+
+              <div className="p-6 space-y-4 flex-1 flex flex-col justify-center">
+                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                  Sign in as a citizen to lodge geotagged complaints, or sign in as a municipal officer to triage ward-level queues and dispatch field engineers.
+                </p>
+                <div className="space-y-2.5 text-xs text-slate-700 dark:text-slate-200">
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#137333] dark:text-emerald-400 flex-shrink-0" />
+                    <span>Live GPS camera verification prevents duplicate or fake reports</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#137333] dark:text-emerald-400 flex-shrink-0" />
+                    <span>Voice input with NLP across 13 major Indian languages</span>
+                  </div>
+                  <div className="flex items-center gap-2">
+                    <CheckCircle2 className="w-4 h-4 text-[#137333] dark:text-emerald-400 flex-shrink-0" />
+                    <span>Automated SLA escalation and 48-hour citizen confirmation</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Right Auth Card */}
+            <div className="lg:col-span-6 flex items-center justify-center">
+              <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-7 shadow-sm space-y-5 transition-colors">
             <div className={`grid ${authProviders.demoMode === false ? 'grid-cols-3' : 'grid-cols-2'} p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700`}>
               <button
                 type="button"
@@ -595,11 +684,12 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
               <span>
                 Municipal Security Portal • Email &amp; Google Citizen Authentication
               </span>
-            </div>
+              </div>
             </div>
           </div>
-        </section>
-      </main>
+        </div>
+      </section>
+    </main>
 
       {/* Unified Footer */}
       <GovPortalFooter />
