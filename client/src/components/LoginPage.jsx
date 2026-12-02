@@ -1,5 +1,16 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, ShieldCheck, CheckCircle2, AlertCircle, MapPin, Camera, Clock, Search, ArrowRight } from 'lucide-react';
+import {
+  Shield,
+  CheckCircle2,
+  AlertCircle,
+  MapPin,
+  Camera,
+  Clock,
+  Search,
+  ArrowRight,
+  ChevronLeft,
+  ChevronRight
+} from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { GovPortalHeader, GovPortalFooter } from './auth/GovPortalChrome';
@@ -9,6 +20,33 @@ import { OAuthProviderButtons, OAuthModals } from './auth/OAuthModals';
 
 const EMAIL_REGEX = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
 const PHONE_REGEX = /^[6-9]\d{9}$/;
+
+const CIVIC_SLIDES = [
+  {
+    src: '/slides/road-pothole.jpg',
+    category: 'Roads & Infrastructure',
+    title: 'Road Potholes & Surface Damage',
+    caption: 'Report hazardous potholes with live GPS coordinates for rapid municipal road repair.'
+  },
+  {
+    src: '/slides/waterlogging-drain.jpg',
+    category: 'Water & Drainage',
+    title: 'Waterlogging & Clogged Storm Drains',
+    caption: 'Flag blocked drains and monsoon flooding for immediate ward-level desilting.'
+  },
+  {
+    src: '/slides/streetlight-outage.jpg',
+    category: 'Public Lighting',
+    title: 'Streetlight & Pole Outages',
+    caption: 'Report unlit streets and faulty municipal lamps to keep neighborhoods safe at night.'
+  },
+  {
+    src: '/slides/waste-overflow.jpg',
+    category: 'Sanitation & Waste',
+    title: 'Overflowing Bins & Waste Collection',
+    caption: 'Notify sanitation teams with geotagged evidence for priority garbage clearance.'
+  }
+];
 
 export default function LoginPage({ darkMode = false, setDarkMode }) {
   const { login, register, loginWithGoogle, demoLogin } = useAuth();
@@ -54,6 +92,21 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
   const [successMessage, setSuccessMessage] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
   const [trackTicketInput, setTrackTicketInput] = useState('');
+  const [slideIdx, setSlideIdx] = useState(0);
+  const [slidePaused, setSlidePaused] = useState(false);
+
+  useEffect(() => {
+    if (slidePaused) return;
+    const timer = setInterval(() => {
+      setSlideIdx(prev => (prev + 1) % CIVIC_SLIDES.length);
+    }, 4500);
+    return () => clearInterval(timer);
+  }, [slidePaused]);
+
+  const scrollToAuth = () => {
+    const el = document.getElementById('auth-section');
+    if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  };
 
   const handleQuickTrack = e => {
     e.preventDefault();
@@ -263,99 +316,182 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
 
   return (
     <div className={`min-h-screen ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#F5F7FA] text-slate-900'} flex flex-col transition-colors`}>
-      {/* Unified Top Header */}
-      <GovPortalHeader darkMode={darkMode} setDarkMode={setDarkMode} />
+      {/* Unified Top Header with Right-Corner Login Button */}
+      <GovPortalHeader darkMode={darkMode} setDarkMode={setDarkMode} onLoginClick={scrollToAuth} />
 
-      <div id="main-content" className="flex-1 flex flex-col lg:flex-row">
-        {/* Desktop Left CPGRAMS-Inspired Citizen Information & Redressal Panel */}
-        <aside className="hidden lg:flex lg:w-[44%] xl:w-[42%] bg-[#003366] dark:bg-slate-900 text-white flex-col justify-between relative overflow-hidden border-r border-[#002244] dark:border-slate-800">
-          <div className="p-10 xl:p-12 space-y-7">
-            <div className="space-y-3">
-              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#E65100] text-white">
-                Citizen Redressal Gateway
+      <main id="main-content" className="flex-1 space-y-10 pb-12">
+        {/* 1. Horizontal Civic Issues Slideshow */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+          <div
+            className="relative rounded-2xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 bg-slate-900 shadow-md"
+            onMouseEnter={() => setSlidePaused(true)}
+            onMouseLeave={() => setSlidePaused(false)}
+          >
+            <div
+              className="flex transition-transform duration-500 ease-out"
+              style={{ transform: `translateX(-${slideIdx * 100}%)` }}
+            >
+              {CIVIC_SLIDES.map((slide, i) => (
+                <div key={i} className="w-full flex-shrink-0 relative h-64 sm:h-80 md:h-96">
+                  <img
+                    src={slide.src}
+                    alt={slide.title}
+                    className="w-full h-full object-cover"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-[#001a33]/90 via-[#001a33]/35 to-transparent" />
+                  <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 text-white space-y-1.5">
+                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#E65100] text-white">
+                      {slide.category}
+                    </span>
+                    <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight">
+                      {slide.title}
+                    </h2>
+                    <p className="text-xs sm:text-sm text-blue-100/90 max-w-2xl">
+                      {slide.caption}
+                    </p>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button
+              type="button"
+              onClick={() => setSlideIdx((slideIdx - 1 + CIVIC_SLIDES.length) % CIVIC_SLIDES.length)}
+              aria-label="Previous slide"
+              className="absolute left-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center transition-colors"
+            >
+              <ChevronLeft className="w-5 h-5" />
+            </button>
+            <button
+              type="button"
+              onClick={() => setSlideIdx((slideIdx + 1) % CIVIC_SLIDES.length)}
+              aria-label="Next slide"
+              className="absolute right-3 top-1/2 -translate-y-1/2 w-9 h-9 rounded-full bg-black/45 hover:bg-black/70 text-white flex items-center justify-center transition-colors"
+            >
+              <ChevronRight className="w-5 h-5" />
+            </button>
+
+            <div className="absolute bottom-4 right-5 flex items-center gap-1.5">
+              {CIVIC_SLIDES.map((_, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  onClick={() => setSlideIdx(i)}
+                  aria-label={`Go to slide ${i + 1}`}
+                  className={`h-2 rounded-full transition-all ${
+                    i === slideIdx ? 'w-6 bg-[#E65100]' : 'w-2 bg-white/50 hover:bg-white/80'
+                  }`}
+                />
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* 2. About Our Website */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-5">
+          <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-8 shadow-sm space-y-6">
+            <div className="space-y-2 max-w-3xl">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-[#E65100]">
+                About CivicPulse
               </span>
-              <h2 className="text-3xl font-extrabold tracking-tight leading-tight">
-                Centralized Civic Grievance &amp; Ward Monitoring
+              <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                Centralized Municipal Public Grievance Redressal &amp; Ward Monitoring
               </h2>
-              <p className="text-sm text-blue-100/90 leading-relaxed max-w-md">
-                Lodge municipal complaints with live GPS evidence, track department action in real time, and verify completed repairs.
+              <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                CivicPulse connects citizens directly with municipal ward offices. Report neighborhood infrastructure issues using geotagged photos and multilingual voice or text descriptions, track live repair progress, and verify completed work within 48 hours.
               </p>
             </div>
 
-            <div className="space-y-3 pt-1">
-              <p className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
-                3-Step Grievance Redressal Process
-              </p>
-              <div className="p-3.5 rounded-lg bg-white/10 border border-white/15 flex items-start gap-3">
-                <span className="w-6 h-6 rounded bg-[#E65100] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+              <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-slate-800/70 border border-[#D1D9E6] dark:border-slate-700 flex items-start gap-3">
+                <span className="w-7 h-7 rounded bg-[#E65100] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                   01
                 </span>
                 <div>
-                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Camera className="w-3.5 h-3.5 text-sky-300" />
-                    Lodge Grievance with Geotagged Photo
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Camera className="w-3.5 h-3.5 text-[#003366] dark:text-sky-400" />
+                    Lodge with Live GPS &amp; Voice
                   </h3>
-                  <p className="text-xs text-blue-100/80 mt-0.5">Capture live site evidence with automatic GPS verification.</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                    Capture site evidence and describe the issue by typing or speaking in major Indian languages.
+                  </p>
                 </div>
               </div>
-              <div className="p-3.5 rounded-lg bg-white/10 border border-white/15 flex items-start gap-3">
-                <span className="w-6 h-6 rounded bg-sky-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+
+              <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-slate-800/70 border border-[#D1D9E6] dark:border-slate-700 flex items-start gap-3">
+                <span className="w-7 h-7 rounded bg-[#003366] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                   02
                 </span>
                 <div>
-                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <MapPin className="w-3.5 h-3.5 text-sky-300" />
-                    Auto-Route to Nearest Ward Office
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-[#003366] dark:text-sky-400" />
+                    Auto-Route to Ward Office
                   </h3>
-                  <p className="text-xs text-blue-100/80 mt-0.5">H3 spatial routing dispatches the closest municipal crew.</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                    H3 spatial routing assigns your ticket to the nearest municipal office and field engineer.
+                  </p>
                 </div>
               </div>
-              <div className="p-3.5 rounded-lg bg-white/10 border border-white/15 flex items-start gap-3">
-                <span className="w-6 h-6 rounded bg-[#137333] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+
+              <div className="p-4 rounded-xl bg-[#F5F7FA] dark:bg-slate-800/70 border border-[#D1D9E6] dark:border-slate-700 flex items-start gap-3">
+                <span className="w-7 h-7 rounded bg-[#137333] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
                   03
                 </span>
                 <div>
-                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
-                    <Clock className="w-3.5 h-3.5 text-emerald-300" />
-                    48h Citizen Verification &amp; SLA Closure
+                  <h3 className="text-xs font-bold text-slate-900 dark:text-white flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-[#137333] dark:text-emerald-400" />
+                    48h Citizen Verification
                   </h3>
-                  <p className="text-xs text-blue-100/80 mt-0.5">Confirm the repair or reopen the ticket if unresolved.</p>
+                  <p className="text-xs text-slate-600 dark:text-slate-300 mt-1">
+                    Review geofenced proof of repair and confirm resolution or reopen the grievance.
+                  </p>
                 </div>
               </div>
             </div>
-
-            {/* CPGRAMS-Style Public Ticket Tracker */}
-            <form
-              onSubmit={handleQuickTrack}
-              className="p-4 rounded-lg bg-[#002244] dark:bg-slate-800/80 border border-white/15 space-y-2.5"
-            >
-              <label className="text-[11px] font-bold uppercase tracking-wider text-blue-200 block">
-                View Grievance Status (No Login Required)
-              </label>
-              <div className="flex gap-2">
-                <div className="relative flex-1">
-                  <Search className="w-3.5 h-3.5 text-blue-200/70 absolute left-3 top-1/2 -translate-y-1/2" />
-                  <input
-                    type="text"
-                    value={trackTicketInput}
-                    onChange={e => setTrackTicketInput(e.target.value)}
-                    placeholder="Enter Ticket ID (e.g. CP-2026-1001)"
-                    className="w-full pl-8 pr-3 py-2 rounded-md bg-white/10 border border-white/20 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-sky-400"
-                  />
-                </div>
-                <button
-                  type="submit"
-                  className="px-3.5 py-2 rounded-md bg-[#E65100] hover:bg-[#cf4900] text-white text-xs font-bold transition-colors flex items-center gap-1 flex-shrink-0"
-                >
-                  Track <ArrowRight className="w-3.5 h-3.5" />
-                </button>
-              </div>
-            </form>
           </div>
-        </aside>
+        </section>
 
-        {/* Right Auth Panel */}
-        <div className="flex-1 flex flex-col justify-center py-8 px-4 sm:px-8">
+        {/* 3. Check Your Issue by Unique ID */}
+        <section className="max-w-6xl mx-auto px-4 sm:px-6">
+          <form
+            onSubmit={handleQuickTrack}
+            className="bg-[#003366] dark:bg-slate-900 border border-[#002244] dark:border-slate-700 rounded-xl p-6 sm:p-7 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+          >
+            <div className="space-y-1">
+              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+                Public Grievance Tracker • No Login Required
+              </span>
+              <h2 className="text-lg sm:text-xl font-bold">
+                Check Your Issue Status by Unique Ticket ID
+              </h2>
+              <p className="text-xs text-blue-100/85">
+                Enter your CivicPulse Ticket ID (e.g. CP-2026-1001) to view real-time status and officer updates.
+              </p>
+            </div>
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto md:min-w-[380px]">
+              <div className="relative flex-1">
+                <Search className="w-4 h-4 text-blue-200/70 absolute left-3 top-1/2 -translate-y-1/2" />
+                <input
+                  type="text"
+                  value={trackTicketInput}
+                  onChange={e => setTrackTicketInput(e.target.value)}
+                  placeholder="Enter Unique ID (e.g. CP-2026-1001)"
+                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-white/10 border border-white/25 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-sky-400"
+                />
+              </div>
+              <button
+                type="submit"
+                className="px-5 py-2.5 rounded-lg bg-[#E65100] hover:bg-[#cf4900] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 flex-shrink-0"
+              >
+                <span>Track Issue</span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </div>
+          </form>
+        </section>
+
+        {/* 4. Login / Registration Section */}
+        <section id="auth-section" className="max-w-6xl mx-auto px-4 sm:px-6 scroll-mt-28">
           <div className="w-full max-w-md mx-auto">
             <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-7 shadow-sm space-y-5 transition-colors">
             <div className={`grid ${authProviders.demoMode === false ? 'grid-cols-3' : 'grid-cols-2'} p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700`}>
@@ -460,10 +596,10 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
                 Municipal Security Portal • Email &amp; Google Citizen Authentication
               </span>
             </div>
+            </div>
           </div>
-        </div>
-      </div>
-    </div>
+        </section>
+      </main>
 
       {/* Unified Footer */}
       <GovPortalFooter />

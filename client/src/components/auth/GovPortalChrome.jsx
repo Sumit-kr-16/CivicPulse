@@ -1,7 +1,7 @@
 import React from 'react';
-import { ShieldCheck, Sun, Moon } from 'lucide-react';
+import { ShieldCheck, Sun, Moon, LogIn } from 'lucide-react';
 
-export function GovPortalHeader({ darkMode = false, setDarkMode }) {
+export function GovPortalHeader({ darkMode = false, setDarkMode, onLoginClick }) {
   return (
     <header className="sticky top-0 z-40 shadow-sm">
       {/* GIGW / CPGRAMS Top Utility Strip */}
@@ -58,6 +58,16 @@ export function GovPortalHeader({ darkMode = false, setDarkMode }) {
               </p>
             </div>
           </div>
+          {typeof onLoginClick === 'function' && (
+            <button
+              type="button"
+              onClick={onLoginClick}
+              className="px-4 py-2 rounded-lg bg-[#E65100] hover:bg-[#cf4900] text-white font-bold text-xs shadow-sm transition-colors flex items-center gap-1.5 flex-shrink-0 border border-white/15"
+            >
+              <LogIn className="w-3.5 h-3.5" />
+              <span>Login</span>
+            </button>
+          )}
         </div>
       </div>
     </header>

@@ -365,6 +365,16 @@ export const api = {
     return data;
   },
 
+  async normalizeVoiceDescription({ transcript, languageCode, languageName, issueTitle }) {
+    const res = await authFetch(`${API_BASE}/complaints/voice-nlp`, {
+      method: 'POST',
+      body: JSON.stringify({ transcript, languageCode, languageName, issueTitle })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to process voice input');
+    return data;
+  },
+
   async getOfficeNotifications(shardId) {
     const q = shardId ? `?shardId=${encodeURIComponent(shardId)}` : '';
     const res = await authFetch(`${API_BASE}/admin/notifications${q}`);

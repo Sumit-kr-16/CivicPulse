@@ -145,3 +145,131 @@ export async function analyzeCivicEvidence({
     return runLocalHeuristicTriage({ imageBuffer, issueTitle, category, description, severity });
   }
 }
+
+const MULTILINGUAL_GLOSSARY = [
+  ['गड्ढा', 'pothole'],
+  ['सड़क', 'road'],
+  ['नाली', 'drainage'],
+  ['पानी', 'water'],
+  ['कचरा', 'garbage'],
+  ['कूड़ा', 'waste'],
+  ['बिजली', 'electricity'],
+  ['बत्ती', 'streetlight'],
+  ['स्ट्रीट लाइट', 'streetlight'],
+  ['खंभा', 'electric pole'],
+  ['सीवर', 'sewer'],
+  ['पाइप', 'water pipe'],
+  ['टूटा', 'broken'],
+  ['बंद', 'blocked / not working'],
+  ['खराब', 'damaged / malfunctioning'],
+  ['gaddha', 'pothole'],
+  ['sadak', 'road'],
+  ['naali', 'drainage'],
+  ['paani', 'water'],
+  ['kachra', 'garbage'],
+  ['batti', 'streetlight'],
+  ['kharab', 'damaged']
+];
+
+function runLocalVoiceNlp({ transcript = '', languageCode = 'en-IN', languageName = 'English (India)', issueTitle = '' }) {
+  const cleaned = String(transcript)
+    .replace(/\b(um+|uh+|ah+|erm+|actually|basically|matlab|मतलब|वो|अरे)\b/gi, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  if (!cleaned) {
+    return {
+      engine: 'local-nlp',
+      normalizedDescription: '',
+      originalTranscript: '',
+      detectedLanguage: languageName,
+      suggestedSeverity: 'Medium',
+      hints: []
+    };
+  }
+
+  const lower = cleaned.toLowerCase();
+  const hints = [];
+  for (const [term, en] of MULTILINGUAL_GLOSSARY) {
+    if (lower.includes(term.toLowerCase()) && !hints.includes(en)) {
+      hints.push(en);
+    }
+  }
+
+  const capitalized = cleaned.charAt(0).toUpperCase() + cleaned.slice(1);
+  const formatted = /[.!?।]$/.test(capitalized) ? capitalized : `${capitalized}.`;
+  const isNonEnglish = !String(languageCode).toLowerCase().startsWith('en');
+  const contextNote =
+    isNonEnglish && hints.length > 0
+      ? ` [Detected civic terms (${languageName}): ${hints.join(', ')}]`
+      : '';
+
+  return {
+    engine: 'local-nlp',
+    normalizedDescription: `${formatted}${contextNote}`,
+    originalTranscript: cleaned,
+    detectedLanguage: languageName,
+    suggestedSeverity: heuristicSeverity({ issueTitle, description: `${cleaned} ${hints.join(' ')}` }),
+    hints
+  };
+}
+
+export async function normalizeVoiceGrievance({
+  transcript = '',
+  languageCode = 'en-IN',
+  languageName = 'English (India)',
+  issueTitle = ''
+}) {
+  const trimmed = String(transcript || '').trim();
+  if (!trimmed) {
+    return runLocalVoiceNlp({ transcript: '', languageCode, languageName, issueTitle });
+  }
+
+  if (!GEMINI_API_KEY) {
+    return runLocalVoiceNlp({ transcript: trimmed, languageCode, languageName, issueTitle });
+  }
+
+  try {
+    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+      GEMINI_MODEL
+    )}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+    const prompt =
+      `You are an Indian municipal grievance NLP assistant. ` +
+      `A citizen spoke the following grievance description in ${languageName} (${languageCode})` +
+      `${issueTitle ? ` for issue type "${issueTitle}"` : ''}:\n` +
+      `"${trimmed}"\n\n` +
+      `Tasks:\n` +
+      `1. Remove speech-recognition filler words, repetitions, and transcription noise.\n` +
+      `2. Translate accurately into clear, formal English suitable for a municipal officer (if already English, refine grammar and clarity while keeping all factual details like landmarks, duration, and severity).\n` +
+      `3. Infer severity from ["Low", "Medium", "High", "Critical Crisis"].\n` +
+      `Return ONLY valid JSON: { "normalizedDescription": string, "suggestedSeverity": "Low"|"Medium"|"High"|"Critical Crisis", "hints": string[] }`;
+
+    const res = await fetch(endpoint, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      signal: AbortSignal.timeout(8000),
+      body: JSON.stringify({
+        contents: [{ parts: [{ text: prompt }] }],
+        generationConfig: { responseMimeType: 'application/json' }
+      })
+    });
+
+    if (!res.ok) throw new Error(`Gemini NLP HTTP ${res.status}`);
+    const payload = await res.json();
+    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+    const parsed = JSON.parse(rawText);
+
+    return {
+      engine: 'gemini-nlp',
+      normalizedDescription: parsed.normalizedDescription || trimmed,
+      originalTranscript: trimmed,
+      detectedLanguage: languageName,
+      suggestedSeverity: parsed.suggestedSeverity || heuristicSeverity({ issueTitle, description: trimmed }),
+      hints: Array.isArray(parsed.hints) ? parsed.hints : []
+    };
+  } catch (err) {
+    console.warn('[VOICE NLP FALLBACK]', err.message);
+    return runLocalVoiceNlp({ transcript: trimmed, languageCode, languageName, issueTitle });
+  }
+}

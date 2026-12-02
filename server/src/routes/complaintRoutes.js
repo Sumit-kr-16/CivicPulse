@@ -7,9 +7,22 @@ import { cacheMiddleware, invalidateCache } from '../middleware/systemDesign.js'
 import { isLiveEmailActive, sendOfficeAlertEmail } from '../services/emailService.js';
 import { notifyUser } from '../services/notificationService.js';
 import { resolveShard, pickShardNode, findNearestOffice, haversineKm, loadGovernmentOffices } from '../services/shardingService.js';
-import { analyzeCivicEvidence } from '../services/aiTriageService.js';
+import { analyzeCivicEvidence, normalizeVoiceGrievance } from '../services/aiTriageService.js';
 
 const router = Router();
+
+router.post('/voice-nlp', authenticateToken, async (req, res) => {
+  try {
+    const { transcript = '', languageCode = 'en-IN', languageName = 'English (India)', issueTitle = '' } = req.body || {};
+    if (!String(transcript).trim()) {
+      return res.status(400).json({ error: 'Voice transcript cannot be empty.' });
+    }
+    const result = await normalizeVoiceGrievance({ transcript, languageCode, languageName, issueTitle });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: 'Failed to process voice description.' });
+  }
+});
 
 router.get('/', cacheMiddleware(15), async (req, res) => {
   const authHeader = req.headers['authorization'];
