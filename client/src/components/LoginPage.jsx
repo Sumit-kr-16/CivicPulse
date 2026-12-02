@@ -319,11 +319,11 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
       {/* Unified Top Header with Right-Corner Login Button */}
       <GovPortalHeader darkMode={darkMode} setDarkMode={setDarkMode} onLoginClick={scrollToAuth} />
 
-      <main id="main-content" className="flex-1 space-y-12 pb-14">
-        {/* 1. Horizontal Civic Issues Slideshow */}
-        <section className="w-full px-4 sm:px-8 lg:px-12 pt-6">
+      <main id="main-content" className="flex-1 space-y-10 pb-12">
+        {/* 1. Horizontal Civic Issues Slideshow (Full-Viewport Hero) */}
+        <section className="w-full px-2 sm:px-4 lg:px-6 pt-3">
           <div
-            className="relative rounded-2xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 bg-slate-900 shadow-md"
+            className="relative rounded-2xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 bg-slate-900 shadow-lg"
             onMouseEnter={() => setSlidePaused(true)}
             onMouseLeave={() => setSlidePaused(false)}
           >
@@ -332,21 +332,21 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
               style={{ transform: `translateX(-${slideIdx * 100}%)` }}
             >
               {CIVIC_SLIDES.map((slide, i) => (
-                <div key={i} className="w-full flex-shrink-0 relative h-72 sm:h-[420px] lg:h-[520px]">
+                <div key={i} className="w-full flex-shrink-0 relative h-[68vh] sm:h-[76vh] lg:h-[calc(100vh-96px)]">
                   <img
                     src={slide.src}
                     alt={slide.title}
                     className="w-full h-full object-cover"
                   />
                   <div className="absolute inset-0 bg-gradient-to-t from-[#001a33]/90 via-[#001a33]/35 to-transparent" />
-                  <div className="absolute bottom-0 left-0 right-0 p-5 sm:p-8 text-white space-y-1.5">
-                    <span className="inline-block text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#E65100] text-white">
+                  <div className="absolute bottom-0 left-0 right-0 p-6 sm:p-10 lg:p-12 text-white space-y-2">
+                    <span className="inline-block text-xs font-bold uppercase tracking-wider px-3 py-1 rounded bg-[#E65100] text-white">
                       {slide.category}
                     </span>
-                    <h2 className="text-lg sm:text-2xl font-extrabold tracking-tight">
+                    <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold tracking-tight">
                       {slide.title}
                     </h2>
-                    <p className="text-xs sm:text-sm text-blue-100/90 max-w-2xl">
+                    <p className="text-sm sm:text-base text-blue-100/95 max-w-3xl">
                       {slide.caption}
                     </p>
                   </div>
@@ -388,36 +388,36 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
         </section>
 
         {/* 2. Check Your Issue by Unique ID */}
-        <section className="w-full px-4 sm:px-8 lg:px-12">
+        <section className="w-full px-2 sm:px-4 lg:px-6">
           <form
             onSubmit={handleQuickTrack}
-            className="bg-[#003366] dark:bg-slate-900 border border-[#002244] dark:border-slate-700 rounded-xl p-6 sm:p-10 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"
+            className="bg-[#003366] dark:bg-slate-900 border border-[#002244] dark:border-slate-700 rounded-2xl p-8 sm:p-12 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"
           >
-            <div className="space-y-1.5">
-              <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
+            <div className="space-y-2">
+              <span className="text-xs font-bold uppercase tracking-wider text-sky-300">
                 Public Grievance Tracker • No Login Required
               </span>
-              <h2 className="text-xl sm:text-2xl font-bold">
+              <h2 className="text-2xl sm:text-3xl font-extrabold">
                 Check Your Issue Status by Unique Ticket ID
               </h2>
-              <p className="text-xs sm:text-sm text-blue-100/85">
+              <p className="text-sm sm:text-base text-blue-100/85">
                 Enter your CivicPulse Ticket ID (e.g. CP-2026-1001) to view real-time status and officer updates.
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto md:min-w-[460px]">
+            <div className="flex flex-col sm:flex-row gap-3 w-full md:w-auto md:min-w-[500px]">
               <div className="relative flex-1">
-                <Search className="w-4 h-4 text-blue-200/70 absolute left-3 top-1/2 -translate-y-1/2" />
+                <Search className="w-4 h-4 text-blue-200/70 absolute left-3.5 top-1/2 -translate-y-1/2" />
                 <input
                   type="text"
                   value={trackTicketInput}
                   onChange={e => setTrackTicketInput(e.target.value)}
                   placeholder="Enter Unique ID (e.g. CP-2026-1001)"
-                  className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-white/10 border border-white/25 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-sky-400"
+                  className="w-full pl-10 pr-4 py-3.5 rounded-xl bg-white/10 border border-white/25 text-sm text-white placeholder-blue-200/60 focus:outline-none focus:border-sky-400"
                 />
               </div>
               <button
                 type="submit"
-                className="px-5 py-2.5 rounded-lg bg-[#E65100] hover:bg-[#cf4900] text-white text-xs font-bold transition-colors flex items-center justify-center gap-1.5 flex-shrink-0"
+                className="px-6 py-3.5 rounded-xl bg-[#E65100] hover:bg-[#cf4900] text-white text-sm font-bold transition-colors flex items-center justify-center gap-2 flex-shrink-0"
               >
                 <span>Track Issue</span>
                 <ArrowRight className="w-4 h-4" />
@@ -427,8 +427,8 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
         </section>
 
         {/* 3. About Our Website + Civic Photography */}
-        <section className="w-full px-4 sm:px-8 lg:px-12 space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-10 shadow-sm space-y-8">
+        <section className="w-full px-2 sm:px-4 lg:px-6 space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-2xl p-6 sm:p-10 lg:p-12 shadow-sm space-y-8">
             <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
               <div className="lg:col-span-7 space-y-4">
                 <span className="text-xs font-bold uppercase tracking-wider text-[#E65100]">
@@ -538,11 +538,11 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
         </section>
 
         {/* 4. Login / Registration Section (Balanced 2-Column Visual + Auth Card) */}
-        <section id="auth-section" className="w-full px-4 sm:px-8 lg:px-12 scroll-mt-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+        <section id="auth-section" className="w-full px-2 sm:px-4 lg:px-6 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch min-h-[72vh]">
             {/* Left Visual Showcase Card */}
-            <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 rounded-xl overflow-hidden shadow-sm flex flex-col justify-between">
-              <div className="relative h-72 sm:h-80 lg:h-96">
+            <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 rounded-2xl overflow-hidden shadow-sm flex flex-col justify-between">
+              <div className="relative h-72 sm:h-96 lg:h-[420px]">
                 <img
                   src="/slides/citizen-reporting.jpg"
                   alt="Citizen capturing geotagged civic issue photo on smartphone"
@@ -582,7 +582,7 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
 
             {/* Right Auth Card */}
             <div className="lg:col-span-6 flex items-center justify-center">
-              <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-8 shadow-sm space-y-5 transition-colors">
+              <div className="w-full max-w-xl bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-2xl p-6 sm:p-10 shadow-sm space-y-5 transition-colors">
             <div className={`grid ${authProviders.demoMode === false ? 'grid-cols-3' : 'grid-cols-2'} p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700`}>
               <button
                 type="button"
