@@ -319,9 +319,9 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
       {/* Unified Top Header with Right-Corner Login Button */}
       <GovPortalHeader darkMode={darkMode} setDarkMode={setDarkMode} onLoginClick={scrollToAuth} />
 
-      <main id="main-content" className="flex-1 space-y-10 pb-12">
+      <main id="main-content" className="flex-1 space-y-12 pb-14">
         {/* 1. Horizontal Civic Issues Slideshow */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 pt-6">
+        <section className="w-full px-4 sm:px-8 lg:px-12 pt-6">
           <div
             className="relative rounded-2xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 bg-slate-900 shadow-md"
             onMouseEnter={() => setSlidePaused(true)}
@@ -332,7 +332,7 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
               style={{ transform: `translateX(-${slideIdx * 100}%)` }}
             >
               {CIVIC_SLIDES.map((slide, i) => (
-                <div key={i} className="w-full flex-shrink-0 relative h-64 sm:h-80 md:h-96">
+                <div key={i} className="w-full flex-shrink-0 relative h-72 sm:h-[420px] lg:h-[520px]">
                   <img
                     src={slide.src}
                     alt={slide.title}
@@ -388,22 +388,22 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
         </section>
 
         {/* 2. About Our Website + Civic Photography */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6 space-y-6">
-          <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-8 shadow-sm space-y-6">
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
-              <div className="lg:col-span-7 space-y-3">
-                <span className="text-[11px] font-bold uppercase tracking-wider text-[#E65100]">
+        <section className="w-full px-4 sm:px-8 lg:px-12 space-y-6">
+          <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-10 shadow-sm space-y-8">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+              <div className="lg:col-span-7 space-y-4">
+                <span className="text-xs font-bold uppercase tracking-wider text-[#E65100]">
                   About CivicPulse
                 </span>
-                <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+                <h2 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-slate-900 dark:text-white">
                   Centralized Municipal Public Grievance Redressal &amp; Ward Monitoring
                 </h2>
-                <p className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 leading-relaxed">
+                <p className="text-sm sm:text-base text-slate-600 dark:text-slate-300 leading-relaxed">
                   CivicPulse connects citizens directly with municipal ward offices. Report neighborhood infrastructure issues using geotagged photos and multilingual voice or text descriptions, track live repair progress, and verify completed work within 48 hours.
                 </p>
               </div>
               <div className="lg:col-span-5">
-                <div className="relative rounded-xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 shadow-sm h-48 sm:h-56">
+                <div className="relative rounded-xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 shadow-sm h-56 sm:h-72 lg:h-80">
                   <img
                     src="/slides/municipal-engineers.jpg"
                     alt="Municipal engineers inspecting repaired urban road infrastructure"
@@ -476,7 +476,7 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
                     key={idx}
                     className="rounded-xl overflow-hidden border border-[#D1D9E6] dark:border-slate-700 bg-[#F5F7FA] dark:bg-slate-800/70 group"
                   >
-                    <div className="h-28 overflow-hidden">
+                    <div className="h-36 sm:h-44 overflow-hidden">
                       <img
                         src={item.src}
                         alt={item.category}
@@ -499,23 +499,23 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
         </section>
 
         {/* 3. Check Your Issue by Unique ID */}
-        <section className="max-w-6xl mx-auto px-4 sm:px-6">
+        <section className="w-full px-4 sm:px-8 lg:px-12">
           <form
             onSubmit={handleQuickTrack}
-            className="bg-[#003366] dark:bg-slate-900 border border-[#002244] dark:border-slate-700 rounded-xl p-6 sm:p-7 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4"
+            className="bg-[#003366] dark:bg-slate-900 border border-[#002244] dark:border-slate-700 rounded-xl p-6 sm:p-10 text-white shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-6"
           >
-            <div className="space-y-1">
+            <div className="space-y-1.5">
               <span className="text-[11px] font-bold uppercase tracking-wider text-sky-300">
                 Public Grievance Tracker • No Login Required
               </span>
-              <h2 className="text-lg sm:text-xl font-bold">
+              <h2 className="text-xl sm:text-2xl font-bold">
                 Check Your Issue Status by Unique Ticket ID
               </h2>
-              <p className="text-xs text-blue-100/85">
+              <p className="text-xs sm:text-sm text-blue-100/85">
                 Enter your CivicPulse Ticket ID (e.g. CP-2026-1001) to view real-time status and officer updates.
               </p>
             </div>
-            <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto md:min-w-[380px]">
+            <div className="flex flex-col sm:flex-row gap-2.5 w-full md:w-auto md:min-w-[460px]">
               <div className="relative flex-1">
                 <Search className="w-4 h-4 text-blue-200/70 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -538,11 +538,11 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
         </section>
 
         {/* 4. Login / Registration Section (Balanced 2-Column Visual + Auth Card) */}
-        <section id="auth-section" className="max-w-6xl mx-auto px-4 sm:px-6 scroll-mt-24">
-          <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+        <section id="auth-section" className="w-full px-4 sm:px-8 lg:px-12 scroll-mt-24">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
             {/* Left Visual Showcase Card */}
             <div className="lg:col-span-6 bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 rounded-xl overflow-hidden shadow-sm flex flex-col justify-between">
-              <div className="relative h-64 sm:h-72 lg:h-80">
+              <div className="relative h-72 sm:h-80 lg:h-96">
                 <img
                   src="/slides/citizen-reporting.jpg"
                   alt="Citizen capturing geotagged civic issue photo on smartphone"
@@ -582,7 +582,7 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
 
             {/* Right Auth Card */}
             <div className="lg:col-span-6 flex items-center justify-center">
-              <div className="w-full max-w-md bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-7 shadow-sm space-y-5 transition-colors">
+              <div className="w-full max-w-lg bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-8 shadow-sm space-y-5 transition-colors">
             <div className={`grid ${authProviders.demoMode === false ? 'grid-cols-3' : 'grid-cols-2'} p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700`}>
               <button
                 type="button"

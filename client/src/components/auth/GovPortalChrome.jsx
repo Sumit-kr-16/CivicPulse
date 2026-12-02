@@ -56,7 +56,7 @@ export function GovPortalHeader({ darkMode = false, setDarkMode, onLoginClick })
 export function GovPortalFooter() {
   return (
     <footer className="bg-[#003366] dark:bg-slate-900 text-blue-100 dark:text-slate-300 border-t border-[#002244] dark:border-slate-800 transition-colors">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
+      <div className="w-full px-4 sm:px-8 lg:px-12 py-4 flex flex-col sm:flex-row items-center justify-between gap-2 text-[11px]">
         <div className="flex items-center gap-2 text-center sm:text-left">
           <ShieldCheck className="w-4 h-4 text-sky-300 flex-shrink-0 hidden sm:block" />
           <div>
