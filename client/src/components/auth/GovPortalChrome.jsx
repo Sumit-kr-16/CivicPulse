@@ -66,8 +66,8 @@ export function GovPortalFooter() {
             </span>
           </div>
         </div>
-        <span className="text-[11px] text-blue-200/75 dark:text-slate-400 text-center">
-          Best viewed at 1440×900 • Accessible E-Governance Standard
+        <span className="text-[11px] text-blue-200/85 dark:text-slate-400 text-center">
+          Developed by <strong className="text-white font-semibold">Sumit Kumar</strong>
         </span>
       </div>
     </footer>
