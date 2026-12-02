@@ -273,3 +273,99 @@ export async function normalizeVoiceGrievance({
     return runLocalVoiceNlp({ transcript: trimmed, languageCode, languageName, issueTitle });
   }
 }
+
+const TRANSLATION_CACHE = new Map();
+
+async function translateSingleViaGtx(text, targetLang) {
+  const url = `https://translate.googleapis.com/translate_a/single?client=gtx&sl=en&tl=${encodeURIComponent(
+    targetLang
+  )}&dt=t&q=${encodeURIComponent(text)}`;
+  const res = await fetch(url, { signal: AbortSignal.timeout(5000) });
+  if (!res.ok) throw new Error(`GTX HTTP ${res.status}`);
+  const data = await res.json();
+  if (!Array.isArray(data?.[0])) return text;
+  return data[0].map(seg => seg?.[0] || '').join('') || text;
+}
+
+export async function translateBatch({ texts = [], targetLang = 'en', targetLangName = 'English' }) {
+  const cleanTexts = Array.isArray(texts)
+    ? texts.map(t => String(t ?? '')).filter(t => t.trim().length > 0).slice(0, 80)
+    : [];
+
+  if (!cleanTexts.length || targetLang === 'en') {
+    const identity = {};
+    for (const t of cleanTexts) identity[t] = t;
+    return { translations: identity, engine: 'identity' };
+  }
+
+  const translations = {};
+  const missing = [];
+  for (const t of cleanTexts) {
+    const cacheKey = `${targetLang}::${t}`;
+    if (TRANSLATION_CACHE.has(cacheKey)) {
+      translations[t] = TRANSLATION_CACHE.get(cacheKey);
+    } else if (!missing.includes(t)) {
+      missing.push(t);
+    }
+  }
+
+  if (missing.length === 0) {
+    return { translations, engine: 'cache' };
+  }
+
+  if (GEMINI_API_KEY) {
+    try {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        GEMINI_MODEL
+      )}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+
+      const prompt =
+        `Translate the following UI strings from English into natural, accurate ${targetLangName} (${targetLang}) for an Indian municipal civic grievance portal. ` +
+        `Keep ticket IDs, numbers, symbols, and brand name "CivicPulse" intact. ` +
+        `Return ONLY a JSON object mapping each exact input string to its translated string.\n` +
+        `Inputs:\n${JSON.stringify(missing)}`;
+
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({
+          contents: [{ parts: [{ text: prompt }] }],
+          generationConfig: { responseMimeType: 'application/json' }
+        })
+      });
+      if (res.ok) {
+        const payload = await res.json();
+        const raw = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        const parsed = JSON.parse(raw);
+        for (const src of missing) {
+          const out = typeof parsed[src] === 'string' && parsed[src].trim() ? parsed[src].trim() : src;
+          translations[src] = out;
+          TRANSLATION_CACHE.set(`${targetLang}::${src}`, out);
+        }
+        return { translations, engine: 'gemini' };
+      }
+    } catch (err) {
+      console.warn('[TRANSLATE GEMINI FALLBACK]', err.message);
+    }
+  }
+
+  // Fallback: translate in bounded parallel batches via Google GTX endpoint
+  const CONCURRENCY = 8;
+  for (let i = 0; i < missing.length; i += CONCURRENCY) {
+    const chunk = missing.slice(i, i + CONCURRENCY);
+    await Promise.all(
+      chunk.map(async src => {
+        try {
+          const out = await translateSingleViaGtx(src, targetLang);
+          translations[src] = out;
+          TRANSLATION_CACHE.set(`${targetLang}::${src}`, out);
+        } catch {
+          translations[src] = src;
+        }
+      })
+    );
+  }
+
+  return { translations, engine: 'gtx' };
+}

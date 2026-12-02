@@ -1,5 +1,6 @@
 import React from 'react';
 import { ShieldCheck, Sun, Moon, LogIn } from 'lucide-react';
+import { LanguageSelector } from '../../context/LanguageContext';
 
 export function GovPortalHeader({ darkMode = false, setDarkMode, onLoginClick }) {
   return (
@@ -21,6 +22,7 @@ export function GovPortalHeader({ darkMode = false, setDarkMode, onLoginClick })
             </div>
           </div>
           <div className="flex items-center gap-2.5 flex-shrink-0">
+            <LanguageSelector variant="header" />
             {typeof onLoginClick === 'function' && (
               <button
                 type="button"

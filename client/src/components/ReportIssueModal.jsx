@@ -19,6 +19,7 @@ import { api } from '../utils/api';
 import { enqueueOfflineItem } from '../utils/offlineQueue';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { CITY_WARDS } from '../data/civicIssues';
 
 const INDIAN_VOICE_LANGUAGES = [
@@ -40,6 +41,7 @@ const INDIAN_VOICE_LANGUAGES = [
 export default function ReportIssueModal({ onClose, onSuccess, darkMode = false }) {
   const { user } = useAuth();
   const { region } = useLocationContext();
+  const { currentLanguage } = useLanguage();
 
   const wardOptions = CITY_WARDS.filter(w => w !== 'All Wards');
   const [selectedIssue, setSelectedIssue] = useState(null);
@@ -62,7 +64,11 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
 
   // Description Input Mode: 'text' | 'voice'
   const [inputMode, setInputMode] = useState('text');
-  const [voiceLang, setVoiceLang] = useState('hi-IN');
+  const [voiceLang, setVoiceLang] = useState(
+    currentLanguage?.speechCode && currentLanguage.speechCode !== 'en-IN'
+      ? currentLanguage.speechCode
+      : 'hi-IN'
+  );
   const [isRecording, setIsRecording] = useState(false);
   const [rawTranscript, setRawTranscript] = useState('');
   const [interimTranscript, setInterimTranscript] = useState('');

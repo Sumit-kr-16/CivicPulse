@@ -8,7 +8,7 @@ import { cacheMiddleware } from '../middleware/systemDesign.js';
 import { REGIONAL_SHARDS, REGION_PRESETS, findNearestOffice, loadGovernmentOffices } from '../services/shardingService.js';
 import { processEvidenceImage } from '../services/imageProcessor.js';
 import { uploadBuffer } from '../services/storageService.js';
-import { analyzeCivicEvidence } from '../services/aiTriageService.js';
+import { analyzeCivicEvidence, translateBatch } from '../services/aiTriageService.js';
 
 const router = Router();
 
@@ -224,6 +224,16 @@ router.get('/public/track/:id', async (req, res) => {
     createdAt: c.createdAt,
     updatedAt: c.updatedAt
   });
+});
+
+router.post('/translate', async (req, res) => {
+  try {
+    const { texts = [], targetLang = 'en', targetLangName = 'English' } = req.body || {};
+    const result = await translateBatch({ texts, targetLang, targetLangName });
+    res.json(result);
+  } catch (err) {
+    res.status(500).json({ error: 'Translation failed', translations: {} });
+  }
 });
 
 export default router;

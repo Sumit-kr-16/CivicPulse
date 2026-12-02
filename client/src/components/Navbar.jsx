@@ -18,6 +18,7 @@ import {
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 import { useLocationContext } from '../context/LocationContext';
+import { LanguageSelector } from '../context/LanguageContext';
 
 export default function Navbar({
   activeView,
@@ -309,6 +310,9 @@ export default function Navbar({
               </button>
             </div>
           )}
+
+          {/* Website Language Switcher */}
+          <LanguageSelector variant="navbar" />
 
           {/* Dark / Light Mode Toggle (Rightmost Corner) */}
           <button
