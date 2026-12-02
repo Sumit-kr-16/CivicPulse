@@ -7,7 +7,18 @@ export default {
   ],
   theme: {
     extend: {
+      fontFamily: {
+        sans: ['"Noto Sans"', 'system-ui', '-apple-system', 'sans-serif'],
+        mono: ['"JetBrains Mono"', 'monospace'],
+      },
       colors: {
+        gov: {
+          navy: '#003366',
+          blue: '#0B5ED7',
+          saffron: '#E65100',
+          green: '#137333',
+          surface: '#F5F7FA',
+        },
         civic: {
           50: '#f0f9ff',
           100: '#e0f2fe',

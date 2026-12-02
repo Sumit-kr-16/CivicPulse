@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { Shield, ShieldCheck, CheckCircle2, AlertCircle, MapPin, Camera, Clock } from 'lucide-react';
+import { Shield, ShieldCheck, CheckCircle2, AlertCircle, MapPin, Camera, Clock, Search, ArrowRight } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
 import { api } from '../utils/api';
 import { GovPortalHeader, GovPortalFooter } from './auth/GovPortalChrome';
@@ -53,6 +53,14 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
   const [error, setError] = useState(null);
   const [successMessage, setSuccessMessage] = useState(null);
   const [fieldErrors, setFieldErrors] = useState({});
+  const [trackTicketInput, setTrackTicketInput] = useState('');
+
+  const handleQuickTrack = e => {
+    e.preventDefault();
+    const cleaned = trackTicketInput.trim().toUpperCase();
+    if (!cleaned) return;
+    window.location.href = `/?track=${encodeURIComponent(cleaned)}`;
+  };
 
   const switchTab = tab => {
     setActiveTab(tab);
@@ -254,65 +262,102 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
   };
 
   return (
-    <div className={`min-h-screen ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#F8FAFC] text-slate-900'} flex flex-col transition-colors`}>
+    <div className={`min-h-screen ${darkMode ? 'dark bg-slate-950 text-slate-100' : 'bg-[#F5F7FA] text-slate-900'} flex flex-col transition-colors`}>
       {/* Unified Top Header */}
       <GovPortalHeader darkMode={darkMode} setDarkMode={setDarkMode} />
 
-      <div className="flex-1 flex flex-col lg:flex-row">
-        {/* Desktop Left Brand & Trust Panel */}
-        <aside className="hidden lg:flex lg:w-[44%] xl:w-[42%] bg-[#0F2D52] dark:bg-slate-900 text-white flex-col justify-between relative overflow-hidden border-r border-slate-800">
-          <div className="p-10 xl:p-12 space-y-8">
-            <div className="flex items-center gap-3">
-              <div className="w-11 h-11 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center flex-shrink-0">
-                <ShieldCheck className="w-6 h-6 text-white" />
-              </div>
-              <div>
-                <h2 className="text-xl font-bold tracking-tight">CivicPulse</h2>
-                <p className="text-xs text-blue-200 dark:text-slate-400">
-                  Official Grievance Portal
-                </p>
-              </div>
-            </div>
-
+      <div id="main-content" className="flex-1 flex flex-col lg:flex-row">
+        {/* Desktop Left CPGRAMS-Inspired Citizen Information & Redressal Panel */}
+        <aside className="hidden lg:flex lg:w-[44%] xl:w-[42%] bg-[#003366] dark:bg-slate-900 text-white flex-col justify-between relative overflow-hidden border-r border-[#002244] dark:border-slate-800">
+          <div className="p-10 xl:p-12 space-y-7">
             <div className="space-y-3">
-              <h3 className="text-3xl font-extrabold tracking-tight leading-tight">
-                Transparent Civic Redressal, Geo-Verified in Real Time
-              </h3>
-              <p className="text-sm text-slate-300 leading-relaxed max-w-md">
-                Report neighborhood issues with live GPS evidence, track ward-level resolution, and verify completed fixes within 48 hours.
+              <span className="inline-block text-[11px] font-bold uppercase tracking-wider px-2.5 py-1 rounded bg-[#E65100] text-white">
+                Citizen Redressal Gateway
+              </span>
+              <h2 className="text-3xl font-extrabold tracking-tight leading-tight">
+                Centralized Civic Grievance &amp; Ward Monitoring
+              </h2>
+              <p className="text-sm text-blue-100/90 leading-relaxed max-w-md">
+                Lodge municipal complaints with live GPS evidence, track department action in real time, and verify completed repairs.
               </p>
             </div>
 
-            <div className="space-y-3 pt-2">
-              <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
-                <MapPin className="w-5 h-5 text-sky-300 flex-shrink-0 mt-0.5" />
+            <div className="space-y-3 pt-1">
+              <p className="text-[11px] font-bold uppercase tracking-wider text-blue-200">
+                3-Step Grievance Redressal Process
+              </p>
+              <div className="p-3.5 rounded-lg bg-white/10 border border-white/15 flex items-start gap-3">
+                <span className="w-6 h-6 rounded bg-[#E65100] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                  01
+                </span>
                 <div>
-                  <h4 className="text-xs font-bold text-white">GPS &amp; H3 Nearest-Office Routing</h4>
-                  <p className="text-xs text-slate-300 mt-0.5">Issues automatically route to the closest municipal ward office.</p>
+                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <Camera className="w-3.5 h-3.5 text-sky-300" />
+                    Lodge Grievance with Geotagged Photo
+                  </h3>
+                  <p className="text-xs text-blue-100/80 mt-0.5">Capture live site evidence with automatic GPS verification.</p>
                 </div>
               </div>
-              <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
-                <Camera className="w-5 h-5 text-emerald-300 flex-shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-lg bg-white/10 border border-white/15 flex items-start gap-3">
+                <span className="w-6 h-6 rounded bg-sky-600 text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                  02
+                </span>
                 <div>
-                  <h4 className="text-xs font-bold text-white">Live Geotagged Verification</h4>
-                  <p className="text-xs text-slate-300 mt-0.5">Camera evidence with &le;50m field-worker geofenced proof.</p>
+                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <MapPin className="w-3.5 h-3.5 text-sky-300" />
+                    Auto-Route to Nearest Ward Office
+                  </h3>
+                  <p className="text-xs text-blue-100/80 mt-0.5">H3 spatial routing dispatches the closest municipal crew.</p>
                 </div>
               </div>
-              <div className="p-4 rounded-xl bg-white/10 border border-white/15 flex items-start gap-3">
-                <Clock className="w-5 h-5 text-amber-300 flex-shrink-0 mt-0.5" />
+              <div className="p-3.5 rounded-lg bg-white/10 border border-white/15 flex items-start gap-3">
+                <span className="w-6 h-6 rounded bg-[#137333] text-white text-xs font-bold flex items-center justify-center flex-shrink-0">
+                  03
+                </span>
                 <div>
-                  <h4 className="text-xs font-bold text-white">48h Citizen Verification &amp; SLA</h4>
-                  <p className="text-xs text-slate-300 mt-0.5">Confirm fixes or reopen tickets with automatic L1/L2 escalation.</p>
+                  <h3 className="text-xs font-bold text-white flex items-center gap-1.5">
+                    <Clock className="w-3.5 h-3.5 text-emerald-300" />
+                    48h Citizen Verification &amp; SLA Closure
+                  </h3>
+                  <p className="text-xs text-blue-100/80 mt-0.5">Confirm the repair or reopen the ticket if unresolved.</p>
                 </div>
               </div>
             </div>
+
+            {/* CPGRAMS-Style Public Ticket Tracker */}
+            <form
+              onSubmit={handleQuickTrack}
+              className="p-4 rounded-lg bg-[#002244] dark:bg-slate-800/80 border border-white/15 space-y-2.5"
+            >
+              <label className="text-[11px] font-bold uppercase tracking-wider text-blue-200 block">
+                View Grievance Status (No Login Required)
+              </label>
+              <div className="flex gap-2">
+                <div className="relative flex-1">
+                  <Search className="w-3.5 h-3.5 text-blue-200/70 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={trackTicketInput}
+                    onChange={e => setTrackTicketInput(e.target.value)}
+                    placeholder="Enter Ticket ID (e.g. CP-2026-1001)"
+                    className="w-full pl-8 pr-3 py-2 rounded-md bg-white/10 border border-white/20 text-xs text-white placeholder-blue-200/60 focus:outline-none focus:border-sky-400"
+                  />
+                </div>
+                <button
+                  type="submit"
+                  className="px-3.5 py-2 rounded-md bg-[#E65100] hover:bg-[#cf4900] text-white text-xs font-bold transition-colors flex items-center gap-1 flex-shrink-0"
+                >
+                  Track <ArrowRight className="w-3.5 h-3.5" />
+                </button>
+              </div>
+            </form>
           </div>
         </aside>
 
         {/* Right Auth Panel */}
         <div className="flex-1 flex flex-col justify-center py-8 px-4 sm:px-8">
           <div className="w-full max-w-md mx-auto">
-            <div className="bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-700 rounded-2xl p-6 sm:p-7 shadow-lg shadow-slate-200/50 dark:shadow-none space-y-5 transition-colors">
+            <div className="bg-white dark:bg-slate-900 border border-[#D1D9E6] dark:border-slate-700 border-t-4 border-t-[#003366] dark:border-t-sky-500 rounded-xl p-6 sm:p-7 shadow-sm space-y-5 transition-colors">
             <div className={`grid ${authProviders.demoMode === false ? 'grid-cols-3' : 'grid-cols-2'} p-1 bg-slate-100 dark:bg-slate-800 rounded-lg text-xs font-semibold text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700`}>
               <button
                 type="button"

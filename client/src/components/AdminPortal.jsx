@@ -160,7 +160,7 @@ export default function AdminPortal({
     <div className={isMobile ? 'space-y-6' : 'lg:flex lg:gap-6 items-start'}>
       {/* Desktop Left Command Sidebar */}
       {!isMobile && (
-        <aside className="hidden lg:flex lg:w-64 flex-shrink-0 bg-[#0F2D52] dark:bg-slate-900 text-white rounded-2xl p-4 flex-col justify-between border border-[#1a4070] dark:border-slate-800 shadow-sm sticky top-20 min-h-[620px]">
+        <aside className="hidden lg:flex lg:w-64 flex-shrink-0 bg-[#003366] dark:bg-slate-900 text-white rounded-xl p-4 flex-col justify-between border border-[#002244] dark:border-slate-800 shadow-sm sticky top-20 min-h-[620px]">
           <div className="space-y-6">
             <div className="px-2 pt-1 space-y-1">
               <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-sky-500/20 text-sky-200 border border-sky-400/30 text-[10px] font-bold uppercase tracking-wider">
@@ -280,7 +280,7 @@ export default function AdminPortal({
       {/* Main Dashboard Workspace */}
       <div className="flex-1 min-w-0 space-y-5">
         {/* Top Command Bar */}
-        <div className="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
+        <div className="bg-white dark:bg-slate-900 rounded-xl p-4 sm:p-5 border border-[#D1D9E6] dark:border-slate-700 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
           <div>
             <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
               City Civic Grievance Triage
@@ -305,7 +305,7 @@ export default function AdminPortal({
             <button
               type="button"
               onClick={() => setShowMap(!showMap)}
-              className="px-4 py-2 bg-[#0F2D52] hover:bg-[#163d6e] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-bold text-xs rounded-xl shadow-sm transition-all flex items-center gap-2"
+              className="px-4 py-2 bg-[#003366] hover:bg-[#002244] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-bold text-xs rounded-lg shadow-sm transition-all flex items-center gap-2"
             >
               <MapPin className="w-3.5 h-3.5" />
               {showMap ? 'Hide GIS Map' : 'View GIS Map'}
