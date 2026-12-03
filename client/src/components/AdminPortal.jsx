@@ -280,9 +280,9 @@ export default function AdminPortal({
       {/* Main Dashboard Workspace */}
       <div className="flex-1 min-w-0 space-y-5">
         {/* Top Command Bar */}
-        <div className="bg-white dark:bg-slate-900 rounded-xl p-4 sm:p-5 border border-[#D1D9E6] dark:border-slate-700 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-4 transition-colors">
-          <div>
-            <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-slate-900 dark:text-white">
+        <div className={`bg-white dark:bg-slate-900 rounded-xl border border-[#D1D9E6] dark:border-slate-700 shadow-sm flex flex-col justify-between gap-4 transition-colors ${isMobile ? 'p-4' : 'p-4 sm:p-5 md:flex-row md:items-center'}`}>
+          <div className="min-w-0">
+            <h1 className={`${isMobile ? 'text-xl' : 'text-xl sm:text-2xl'} font-extrabold tracking-tight text-slate-900 dark:text-white`}>
               City Civic Grievance Triage
             </h1>
             <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
@@ -290,22 +290,22 @@ export default function AdminPortal({
             </p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2.5">
-            <div className="relative flex-1 sm:flex-initial">
+          <div className={`flex flex-wrap items-center gap-2.5 ${isMobile ? 'w-full' : ''}`}>
+            <div className={`relative min-w-0 ${isMobile ? 'w-full' : 'flex-1 sm:flex-initial'}`}>
               <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={searchTerm}
                 onChange={e => setSearchTerm(e.target.value)}
                 placeholder="Search Ticket ID or Ward..."
-                className="w-full sm:w-56 pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#0F2D52] dark:focus:border-sky-500"
+                className={`w-full ${isMobile ? '' : 'sm:w-56'} pl-8 pr-3 py-2 bg-slate-50 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 rounded-xl text-xs text-slate-900 dark:text-white placeholder-slate-400 focus:outline-none focus:border-[#0F2D52] dark:focus:border-sky-500`}
               />
             </div>
 
             <button
               type="button"
               onClick={() => setShowMap(!showMap)}
-              className="px-4 py-2 bg-[#003366] hover:bg-[#002244] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-bold text-xs rounded-lg shadow-sm transition-all flex items-center gap-2"
+              className={`${isMobile ? 'w-full justify-center' : ''} px-4 py-2 bg-[#003366] hover:bg-[#002244] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-bold text-xs rounded-lg shadow-sm transition-all flex items-center gap-2`}
             >
               <MapPin className="w-3.5 h-3.5" />
               {showMap ? 'Hide GIS Map' : 'View GIS Map'}
