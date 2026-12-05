@@ -189,8 +189,11 @@ export default function GeotagCamera({
 
     const video = videoRef.current;
     const canvas = document.createElement('canvas');
-    const width = video.videoWidth || 1280;
-    const height = video.videoHeight || 720;
+    const rawW = video.videoWidth || 1280;
+    const rawH = video.videoHeight || 720;
+    const scale = Math.min(1, 1280 / Math.max(rawW, rawH));
+    const width = Math.max(1, Math.round(rawW * scale));
+    const height = Math.max(1, Math.round(rawH * scale));
     canvas.width = width;
     canvas.height = height;
 
@@ -201,7 +204,7 @@ export default function GeotagCamera({
     // Stamp official geotag watermark
     stampGeotagWatermark(ctx, width, height, gpsData);
 
-    const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+    const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
     setCapturedImage(dataUrl);
     setIsProcessing(false);
   };
@@ -217,14 +220,17 @@ export default function GeotagCamera({
       const img = new Image();
       img.onload = () => {
         const canvas = document.createElement('canvas');
-        canvas.width = img.width;
-        canvas.height = img.height;
+        const scale = Math.min(1, 1280 / Math.max(img.width, img.height));
+        const width = Math.max(1, Math.round(img.width * scale));
+        const height = Math.max(1, Math.round(img.height * scale));
+        canvas.width = width;
+        canvas.height = height;
         const ctx = canvas.getContext('2d');
-        ctx.drawImage(img, 0, 0);
+        ctx.drawImage(img, 0, 0, width, height);
 
-        stampGeotagWatermark(ctx, img.width, img.height, gpsData);
+        stampGeotagWatermark(ctx, width, height, gpsData);
 
-        const dataUrl = canvas.toDataURL('image/jpeg', 0.92);
+        const dataUrl = canvas.toDataURL('image/jpeg', 0.82);
         setCapturedImage(dataUrl);
         setIsProcessing(false);
       };
