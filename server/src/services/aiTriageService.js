@@ -1,5 +1,6 @@
 import sharp from 'sharp';
 import { GEMINI_API_KEY, GEMINI_MODEL } from '../config/env.js';
+import { detectWithYolo, YOLO_CLASS_MAPPING } from './yoloTriageService.js';
 
 function heuristicSeverity({ issueTitle = '', description = '', category = '', severity = 'Medium' }) {
   const text = `${issueTitle} ${description} ${category}`.toLowerCase();
@@ -68,8 +69,10 @@ async function runLocalHeuristicTriage({ imageBuffer, issueTitle, category, desc
 }
 
 /**
- * Analyze uploaded civic evidence via Gemini Vision (when GEMINI_API_KEY is set, 8s timeout)
- * with automatic fallback to deterministic local sharp heuristic.
+ * Analyze uploaded civic evidence via:
+ * 1) Local YOLO11s 10-class civic detector (civic_10cls_best.pt)
+ * 2) Gemini Vision (when GEMINI_API_KEY is set & NODE_ENV !== 'test') for authenticity + redaction
+ * 3) Deterministic local sharp heuristic fallback
  */
 export async function analyzeCivicEvidence({
   imageBuffer = null,
@@ -79,71 +82,201 @@ export async function analyzeCivicEvidence({
   description = '',
   severity = 'Medium'
 }) {
-  if (!GEMINI_API_KEY || !imageBuffer) {
+  const canUseGemini = Boolean(GEMINI_API_KEY) && process.env.NODE_ENV !== 'test';
+
+  if (!imageBuffer) {
     return runLocalHeuristicTriage({ imageBuffer, issueTitle, category, description, severity });
   }
 
-  try {
-    const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
-      GEMINI_MODEL
-    )}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
-
+  const runGemini = async () => {
+    const hasReportedIssue = Boolean(String(issueTitle || '').trim());
     const prompt =
-      `You are a municipal civic-grievance vision triage assistant.\n` +
-      `Reported Title: "${issueTitle}"\nReported Category: "${category}"\n` +
-      `Return ONLY valid JSON with keys:\n` +
-      `- isValidCivicPhoto (boolean: false if clearly blank, meme, or unrelated selfie)\n` +
-      `- rejectionReason (string or null)\n` +
-      `- suggestedCategory (string)\n` +
+      `You are a strict municipal civic-grievance vision verification AI.\n` +
+      `User's Reported Issue Title: "${issueTitle || 'Not specified'}"\n` +
+      `User's Reported Category: "${category || 'Not specified'}"\n` +
+      `Carefully inspect every detail of the photo and return ONLY valid JSON with these exact keys:\n` +
+      `- isValidCivicPhoto (boolean: MUST be false if the image is anime, cartoon, illustration, AI-generated art, meme, screenshot, photo of a monitor/screen, selfie, indoor room, or a clean/normal scene with NO visible civic problem)\n` +
+      `- matchesReportedIssue (boolean: ${hasReportedIssue ? `true ONLY if the visible civic problem in the photo actually matches "${issueTitle}" (${category}); false if the photo shows a different problem or no problem` : 'true if a real civic problem is visible'})\n` +
+      `- whatIsInPhoto (string: concise 1-sentence description of what is actually visible in the photo)\n` +
+      `- rejectionReason (string or null: if isValidCivicPhoto is false OR matchesReportedIssue is false, explain clearly why so the citizen knows what to fix)\n` +
+      `- confidence (number between 0 and 1 indicating certainty of your visual assessment)\n` +
+      `- suggestedCategory (string: best matching municipal category)\n` +
       `- suggestedSeverity ("Low" | "Medium" | "High" | "Critical Crisis")\n` +
       `- redactionBoxes (array of [ymin, xmin, ymax, xmax] normalized 0..1000 for any visible human faces or vehicle license plates)`;
 
-    const res = await fetch(endpoint, {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      signal: AbortSignal.timeout(8000),
-      body: JSON.stringify({
-        contents: [
-          {
-            parts: [
-              { text: prompt },
-              {
-                inlineData: {
-                  mimeType,
-                  data: imageBuffer.toString('base64')
-                }
-              }
-            ]
-          }
-        ],
-        generationConfig: {
-          responseMimeType: 'application/json'
-        }
-      })
-    });
-
-    if (!res.ok) {
-      throw new Error(`Gemini API HTTP ${res.status}`);
+    let geminiBuffer = imageBuffer;
+    let geminiMime = mimeType;
+    try {
+      geminiBuffer = await sharp(imageBuffer)
+        .rotate()
+        .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
+        .jpeg({ quality: 80 })
+        .toBuffer();
+      geminiMime = 'image/jpeg';
+    } catch {
+      // Keep original buffer if resize fails
     }
 
-    const payload = await res.json();
-    const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
-    const parsed = JSON.parse(rawText);
+    const modelsToTry = Array.from(new Set([GEMINI_MODEL, 'gemini-flash-latest']));
+    let lastErr = null;
+    for (const modelName of modelsToTry) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        modelName
+      )}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
 
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                {
+                  inlineData: {
+                    mimeType: geminiMime,
+                    data: geminiBuffer.toString('base64')
+                  }
+                }
+              ]
+            }
+          ],
+          generationConfig: {
+            responseMimeType: 'application/json',
+            temperature: 0.1
+          }
+        })
+      });
+
+      if (res.ok) {
+        const payload = await res.json();
+        const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '{}';
+        return JSON.parse(rawText);
+      }
+      lastErr = new Error(`Gemini API HTTP ${res.status} (${modelName})`);
+      if (![404, 429, 500, 503].includes(res.status)) {
+        throw lastErr;
+      }
+    }
+    throw lastErr || new Error('Gemini API request failed');
+  };
+
+  const [yoloRes, geminiResult] = await Promise.all([
+    detectWithYolo(imageBuffer),
+    canUseGemini
+      ? runGemini().catch(err => {
+          console.warn('[AI TRIAGE FALLBACK]', err.message);
+          return null;
+        })
+      : Promise.resolve(null)
+  ]);
+
+  const yoloChecked = Boolean(yoloRes);
+  const yoloDetections = Array.isArray(yoloRes?.detections) ? yoloRes.detections : [];
+  const topYolo = yoloDetections.length > 0 ? yoloDetections[0] : null;
+  const mappedYolo = topYolo ? YOLO_CLASS_MAPPING[topYolo.className] || {} : null;
+
+  // 1) If Gemini explicitly rejects authenticity OR reports an issue mismatch
+  if (geminiResult && (geminiResult.isValidCivicPhoto === false || geminiResult.matchesReportedIssue === false)) {
+    const isInvalid = geminiResult.isValidCivicPhoto === false;
+    return {
+      engine: topYolo ? 'yolo11s+gemini-vision' : 'gemini-vision',
+      model: topYolo ? `civic_10cls_best.pt + ${GEMINI_MODEL}` : GEMINI_MODEL,
+      isValidCivicPhoto: !isInvalid,
+      matchesReportedIssue: geminiResult.matchesReportedIssue !== false && !isInvalid,
+      whatIsInPhoto: geminiResult.whatIsInPhoto || null,
+      rejectionReason:
+        geminiResult.rejectionReason ||
+        (isInvalid
+          ? 'Uploaded image is not a valid real-world civic issue photo.'
+          : `Photo does not match the reported issue "${issueTitle}".`),
+      detectedClass: topYolo?.className || null,
+      confidence: typeof geminiResult.confidence === 'number' ? geminiResult.confidence : topYolo?.confidence || null,
+      suggestedCategory: geminiResult.suggestedCategory || mappedYolo?.category || category || 'General Municipal',
+      suggestedSeverity: geminiResult.suggestedSeverity || mappedYolo?.severity || severity || 'Medium',
+      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
+      yoloChecked,
+      detections: yoloDetections,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // 2) If both YOLO11s detected a civic issue AND Gemini verified authenticity + match
+  if (topYolo && geminiResult) {
+    return {
+      engine: 'yolo11s+gemini-vision',
+      model: `civic_10cls_best.pt + ${GEMINI_MODEL}`,
+      isValidCivicPhoto: true,
+      matchesReportedIssue: true,
+      whatIsInPhoto: geminiResult.whatIsInPhoto || topYolo.className,
+      rejectionReason: null,
+      detectedClass: topYolo.className,
+      confidence: topYolo.confidence,
+      detections: yoloDetections,
+      suggestedCategory: mappedYolo.category || geminiResult.suggestedCategory || category || 'General Municipal',
+      suggestedSeverity: mappedYolo.severity || geminiResult.suggestedSeverity || severity || 'Medium',
+      suggestedIssueHint: mappedYolo.issueHint || topYolo.className,
+      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
+      yoloChecked: true,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // 3) YOLO11s only (no Gemini key or Gemini unavailable)
+  if (topYolo) {
+    const categoryMismatch =
+      Boolean(category) &&
+      Boolean(mappedYolo.category) &&
+      mappedYolo.category.toLowerCase() !== category.toLowerCase();
+    return {
+      engine: 'yolo11s-civic-10cls',
+      model: 'civic_10cls_best.pt',
+      isValidCivicPhoto: true,
+      matchesReportedIssue: !categoryMismatch,
+      whatIsInPhoto: topYolo.className,
+      rejectionReason: categoryMismatch
+        ? `YOLO11s detected "${topYolo.className}" (${mappedYolo.category}), which does not match "${category}".`
+        : null,
+      detectedClass: topYolo.className,
+      confidence: topYolo.confidence,
+      detections: yoloDetections,
+      suggestedCategory: mappedYolo.category || category || 'General Municipal',
+      suggestedSeverity: mappedYolo.severity || severity || 'Medium',
+      suggestedIssueHint: mappedYolo.issueHint || topYolo.className,
+      redactionBoxes: [],
+      yoloChecked: true,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // 4) Gemini Vision only (YOLO11s found 0 detections of the 10 classes)
+  if (geminiResult) {
     return {
       engine: 'gemini-vision',
       model: GEMINI_MODEL,
-      isValidCivicPhoto: parsed.isValidCivicPhoto !== false,
-      rejectionReason: parsed.rejectionReason || null,
-      suggestedCategory: parsed.suggestedCategory || category || 'General Municipal',
-      suggestedSeverity: parsed.suggestedSeverity || severity || 'Medium',
-      redactionBoxes: Array.isArray(parsed.redactionBoxes) ? parsed.redactionBoxes : [],
+      isValidCivicPhoto: true,
+      matchesReportedIssue: true,
+      whatIsInPhoto: geminiResult.whatIsInPhoto || null,
+      rejectionReason: null,
+      confidence: typeof geminiResult.confidence === 'number' ? geminiResult.confidence : null,
+      suggestedCategory: geminiResult.suggestedCategory || category || 'General Municipal',
+      suggestedSeverity: geminiResult.suggestedSeverity || severity || 'Medium',
+      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
+      yoloChecked,
+      detections: yoloDetections,
       analyzedAt: new Date().toISOString()
     };
-  } catch (err) {
-    console.warn('[AI TRIAGE FALLBACK]', err.message);
-    return runLocalHeuristicTriage({ imageBuffer, issueTitle, category, description, severity });
   }
+
+  const fallback = await runLocalHeuristicTriage({ imageBuffer, issueTitle, category, description, severity });
+  return {
+    ...fallback,
+    matchesReportedIssue: canUseGemini ? null : fallback.isValidCivicPhoto,
+    verificationUnavailable: canUseGemini,
+    yoloChecked,
+    detections: yoloDetections
+  };
 }
 
 const MULTILINGUAL_GLOSSARY = [

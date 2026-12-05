@@ -14,6 +14,7 @@ import adminRoutes from './src/routes/adminRoutes.js';
 import meRoutes from './src/routes/meRoutes.js';
 import whatsappWebhook from './src/routes/whatsappWebhook.js';
 import { startSlaWorker } from './src/jobs/slaWorker.js';
+import { warmUpYoloWorker } from './src/services/yoloTriageService.js';
 
 import { db } from './src/db/index.js';
 
@@ -92,6 +93,7 @@ if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
     console.log(`CivicPulse Backend Server running on http://localhost:${PORT} (DEMO_MODE=${DEMO_MODE})`);
     startSlaWorker();
+    warmUpYoloWorker();
     if (isLiveEmailActive()) {
       console.log('[EMAIL SERVICE] Live Email Delivery: ACTIVE (Sending real emails to recipients)');
     } else {

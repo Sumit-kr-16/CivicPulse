@@ -38,7 +38,7 @@ export const USE_POSTGRES = process.env.NODE_ENV !== 'test' && Boolean(DATABASE_
 
 export const STORAGE_PROVIDER = (process.env.STORAGE_PROVIDER || 'local').toLowerCase();
 export const GEMINI_API_KEY = (process.env.GEMINI_API_KEY || '').trim();
-export const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-2.5-flash').trim();
+export const GEMINI_MODEL = (process.env.GEMINI_MODEL || 'gemini-3.5-flash-lite').trim();
 export const RESOLUTION_GEOFENCE_METERS = Math.max(10, Number(process.env.RESOLUTION_GEOFENCE_METERS) || 50);
 export const PUBLIC_APP_URL = (
   process.env.PUBLIC_APP_URL ||

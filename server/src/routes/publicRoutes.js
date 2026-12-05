@@ -114,7 +114,7 @@ router.post('/upload', async (req, res) => {
         issueTitle: req.body.issueTitle || '',
         category: req.body.category || ''
       });
-      if (triage.isValidCivicPhoto === false) {
+      if (triage.isValidCivicPhoto === false || triage.matchesReportedIssue === false) {
         return res.status(400).json({ error: triage.rejectionReason || 'Uploaded image failed civic evidence check.' });
       }
 
@@ -152,7 +152,7 @@ router.post('/upload', async (req, res) => {
         issueTitle: req.body?.issueTitle || '',
         category: req.body?.category || ''
       });
-      if (triage.isValidCivicPhoto === false) {
+      if (triage.isValidCivicPhoto === false || triage.matchesReportedIssue === false) {
         return res.status(400).json({ error: triage.rejectionReason || 'Uploaded image failed civic evidence check.' });
       }
 
@@ -179,6 +179,29 @@ router.post('/upload', async (req, res) => {
       return res.status(500).json({ error: 'Failed to process uploaded image: ' + e.message });
     }
   });
+});
+
+router.post('/ai/detect', async (req, res) => {
+  const { base64Image, issueTitle = '', category = '', description = '' } = req.body || {};
+  if (!base64Image || typeof base64Image !== 'string') {
+    return res.status(400).json({ error: 'base64Image is required' });
+  }
+  const matches = base64Image.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,(.+)$/i);
+  if (!matches) {
+    return res.status(400).json({ error: 'Invalid base64 image format (JPEG, PNG, or WebP required)' });
+  }
+  const rawBuffer = Buffer.from(matches[2], 'base64');
+  if (rawBuffer.length > 10 * 1024 * 1024) {
+    return res.status(400).json({ error: 'Image exceeds 10 MB size limit' });
+  }
+  const triage = await analyzeCivicEvidence({
+    imageBuffer: rawBuffer,
+    mimeType: `image/${matches[1].split('/')[1]}`,
+    issueTitle,
+    category,
+    description
+  });
+  return res.json(triage);
 });
 
 router.get('/stats', cacheMiddleware(15), async (req, res) => {
