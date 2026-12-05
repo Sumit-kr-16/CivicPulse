@@ -1,16 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, Suspense, lazy } from 'react';
 import Navbar from './components/Navbar';
 import CitizenDashboard from './components/CitizenDashboard';
-import AdminPortal from './components/AdminPortal';
-import FieldWorkerPortal from './components/FieldWorkerPortal';
-import InteractiveMap from './components/InteractiveMap';
-import ReportIssueModal from './components/ReportIssueModal';
-import ComplaintDetailsModal from './components/ComplaintDetailsModal';
-import GeotagCamera from './components/GeotagCamera';
 import LoginPage from './components/LoginPage';
 import { GovPortalFooter } from './components/auth/GovPortalChrome';
 import LocationGateModal from './components/LocationGateModal';
-import PublicTrackView from './components/PublicTrackView';
+
+const AdminPortal = lazy(() => import('./components/AdminPortal'));
+const FieldWorkerPortal = lazy(() => import('./components/FieldWorkerPortal'));
+const InteractiveMap = lazy(() => import('./components/InteractiveMap'));
+const ReportIssueModal = lazy(() => import('./components/ReportIssueModal'));
+const ComplaintDetailsModal = lazy(() => import('./components/ComplaintDetailsModal'));
+const GeotagCamera = lazy(() => import('./components/GeotagCamera'));
+const PublicTrackView = lazy(() => import('./components/PublicTrackView'));
 import { api } from './utils/api';
 import { getOfflineQueue, flushOfflineQueue } from './utils/offlineQueue';
 import { useAuth } from './context/AuthContext';
@@ -139,13 +140,15 @@ export default function App() {
 
   if (publicTrackId) {
     return (
-      <PublicTrackView
-        ticketId={publicTrackId}
-        onBack={() => {
-          setPublicTrackId(null);
-          window.history.replaceState({}, document.title, window.location.pathname);
-        }}
-      />
+      <Suspense fallback={<div className="min-h-screen bg-slate-100 flex items-center justify-center"><div className="w-7 h-7 border-3 border-sky-600 border-t-transparent rounded-full animate-spin" /></div>}>
+        <PublicTrackView
+          ticketId={publicTrackId}
+          onBack={() => {
+            setPublicTrackId(null);
+            window.history.replaceState({}, document.title, window.location.pathname);
+          }}
+        />
+      </Suspense>
     );
   }
 
@@ -345,7 +348,9 @@ export default function App() {
 
               {/* Mobile Scrollable Viewport */}
               <div className="flex-1 overflow-y-auto p-3 pb-20">
-                {renderContent()}
+                <Suspense fallback={<div className="py-16 flex justify-center"><div className="w-7 h-7 border-3 border-sky-600 border-t-transparent rounded-full animate-spin" /></div>}>
+                  {renderContent()}
+                </Suspense>
               </div>
 
               {/* Mobile Bottom Navigation Bar (ROLE ISOLATED) */}
@@ -413,7 +418,9 @@ export default function App() {
       ) : (
         /* Standard Full Web Application Portal */
         <main className="flex-1 w-full px-4 sm:px-6 lg:px-10 py-6">
-          {renderContent()}
+          <Suspense fallback={<div className="py-16 flex justify-center"><div className="w-7 h-7 border-3 border-sky-600 border-t-transparent rounded-full animate-spin" /></div>}>
+            {renderContent()}
+          </Suspense>
         </main>
       )}
 
@@ -421,38 +428,40 @@ export default function App() {
       <GovPortalFooter />
 
       {/* Modals */}
-      {showReportModal && !isAdmin && (
-        <ReportIssueModal
-          onClose={() => {
-            setShowReportModal(false);
-            setPendingCapture(null);
-          }}
-          onSuccess={handleReportSuccess}
-          darkMode={darkMode}
-          initialCapture={pendingCapture}
-        />
-      )}
+      <Suspense fallback={null}>
+        {showReportModal && !isAdmin && (
+          <ReportIssueModal
+            onClose={() => {
+              setShowReportModal(false);
+              setPendingCapture(null);
+            }}
+            onSuccess={handleReportSuccess}
+            darkMode={darkMode}
+            initialCapture={pendingCapture}
+          />
+        )}
 
-      {selectedComplaint && (
-        <ComplaintDetailsModal
-          complaint={selectedComplaint}
-          onClose={() => setSelectedComplaint(null)}
-          onStatusUpdated={fetchComplaints}
-          darkMode={darkMode}
-        />
-      )}
+        {selectedComplaint && (
+          <ComplaintDetailsModal
+            complaint={selectedComplaint}
+            onClose={() => setSelectedComplaint(null)}
+            onStatusUpdated={fetchComplaints}
+            darkMode={darkMode}
+          />
+        )}
 
-      {/* Standalone Geotag Camera Launcher from Mobile View */}
-      {showStandaloneCamera && !isAdmin && (
-        <GeotagCamera
-          onCapture={data => {
-            setPendingCapture(data);
-            setShowStandaloneCamera(false);
-            setShowReportModal(true);
-          }}
-          onClose={() => setShowStandaloneCamera(false)}
-        />
-      )}
+        {/* Standalone Geotag Camera Launcher from Mobile View */}
+        {showStandaloneCamera && !isAdmin && (
+          <GeotagCamera
+            onCapture={data => {
+              setPendingCapture(data);
+              setShowStandaloneCamera(false);
+              setShowReportModal(true);
+            }}
+            onClose={() => setShowStandaloneCamera(false)}
+          />
+        )}
+      </Suspense>
     </div>
   );
 }
