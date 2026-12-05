@@ -8,6 +8,7 @@ import { isLiveEmailActive, sendOfficeAlertEmail } from '../services/emailServic
 import { notifyUser } from '../services/notificationService.js';
 import { resolveShard, pickShardNode, findNearestOffice, haversineKm, loadGovernmentOffices } from '../services/shardingService.js';
 import { analyzeCivicEvidence, normalizeVoiceGrievance } from '../services/aiTriageService.js';
+import { enqueueBackgroundJob } from '../jobs/taskQueue.js';
 
 const router = Router();
 
@@ -267,28 +268,30 @@ router.post('/', authenticateToken, async (req, res) => {
     geotagVerified
   });
 
-  if (routedOffice) {
-    sendOfficeAlertEmail(complaint, routedOffice);
-  }
+  invalidateCache(['/api/complaints', '/api/stats', '/api/admin/analytics']);
 
-  await db.createOfficeNotification({
-    complaintId: complaint.id,
-    shardId: resolvedShard,
-    officeId: routedOffice?.officeId || '',
-    officeName: routedOffice?.name || `${city || ward || 'Regional'} Municipal Office`,
-    officeEmail: routedOffice?.email || '',
-    city: complaint.city || routedOffice?.city || '',
-    state: complaint.state || routedOffice?.state || '',
-    ward: complaint.ward || '',
-    issueTitle: complaint.issueTitle,
-    category: complaint.category || '',
-    severity: complaint.severity || 'Medium',
-    distanceMeters: routedOffice?.distanceMeters || 0,
-    bearing: routedOffice?.bearingFromOffice || '',
-    channel: isLiveEmailActive() && routedOffice?.email ? 'in_app+email' : 'in_app'
+  enqueueBackgroundJob(`office-alert-${complaint.id}`, async () => {
+    if (routedOffice) {
+      await Promise.resolve(sendOfficeAlertEmail(complaint, routedOffice));
+    }
+    await db.createOfficeNotification({
+      complaintId: complaint.id,
+      shardId: resolvedShard,
+      officeId: routedOffice?.officeId || '',
+      officeName: routedOffice?.name || `${city || ward || 'Regional'} Municipal Office`,
+      officeEmail: routedOffice?.email || '',
+      city: complaint.city || routedOffice?.city || '',
+      state: complaint.state || routedOffice?.state || '',
+      ward: complaint.ward || '',
+      issueTitle: complaint.issueTitle,
+      category: complaint.category || '',
+      severity: complaint.severity || 'Medium',
+      distanceMeters: routedOffice?.distanceMeters || 0,
+      bearing: routedOffice?.bearingFromOffice || '',
+      channel: isLiveEmailActive() && routedOffice?.email ? 'in_app+email' : 'in_app'
+    });
   });
 
-  invalidateCache(['/api/complaints', '/api/stats']);
   res.status(201).json(complaint);
 });
 

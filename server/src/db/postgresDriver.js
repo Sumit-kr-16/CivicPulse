@@ -8,7 +8,10 @@ export function createPostgresDb(connectionString) {
   const { Pool } = pg;
   const pool = new Pool({
     connectionString,
-    ssl: { rejectUnauthorized: false }
+    ssl: { rejectUnauthorized: false },
+    max: Math.max(5, Number(process.env.PG_POOL_MAX) || 20),
+    idleTimeoutMillis: 30000,
+    connectionTimeoutMillis: 8000
   });
 
   async function init() {

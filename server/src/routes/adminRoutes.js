@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { db } from '../db/index.js';
 import { requireAdmin } from '../middleware/auth.js';
-import { getSystemMetricsSnapshot } from '../middleware/systemDesign.js';
+import { getSystemMetricsSnapshot, cacheMiddleware } from '../middleware/systemDesign.js';
 import { runSlaSweepOnce } from '../jobs/slaWorker.js';
+import { getTaskQueueStats } from '../jobs/taskQueue.js';
 
 const router = Router();
 
@@ -11,6 +12,7 @@ router.get('/system-metrics', requireAdmin, async (req, res) => {
   const shards = await db.getShardDistribution();
   res.json({
     ...getSystemMetricsSnapshot(),
+    taskQueue: getTaskQueueStats(),
     database,
     shards
   });
@@ -62,7 +64,7 @@ router.get('/verification-logs', requireAdmin, async (req, res) => {
   res.json(logs);
 });
 
-router.get('/analytics', requireAdmin, async (req, res) => {
+router.get('/analytics', requireAdmin, cacheMiddleware(20), async (req, res) => {
   const { shardId } = req.query;
   const complaints = await db.getComplaints({ shardId, limit: 1000 });
   const total = complaints.length;

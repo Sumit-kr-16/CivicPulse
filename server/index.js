@@ -92,8 +92,16 @@ export async function initApp() {
 if (process.env.NODE_ENV !== 'test') {
   app.listen(PORT, () => {
     console.log(`CivicPulse Backend Server running on http://localhost:${PORT} (DEMO_MODE=${DEMO_MODE})`);
-    startSlaWorker();
-    warmUpYoloWorker();
+    if (process.env.RUN_WORKERS !== 'false') {
+      startSlaWorker();
+    } else {
+      console.log('[SLA WORKER] Disabled on API node (RUN_WORKERS=false); run workerRunner.js separately');
+    }
+    if (!process.env.YOLO_SERVICE_URL) {
+      warmUpYoloWorker();
+    } else {
+      console.log(`[YOLO11s] Using distributed AI microservice: ${process.env.YOLO_SERVICE_URL}`);
+    }
     if (isLiveEmailActive()) {
       console.log('[EMAIL SERVICE] Live Email Delivery: ACTIVE (Sending real emails to recipients)');
     } else {

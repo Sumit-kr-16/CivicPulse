@@ -181,6 +181,29 @@ function ensureWorker() {
  */
 export async function detectWithYolo(imageBuffer, { conf = YOLO_CONF } = {}) {
   if (!imageBuffer || !Buffer.isBuffer(imageBuffer)) return null;
+  if (process.env.NODE_ENV === 'test' || process.env.YOLO_ENABLED === 'false') return null;
+
+  const remoteUrl = (process.env.YOLO_SERVICE_URL || '').trim().replace(/\/+$/, '');
+  if (remoteUrl) {
+    try {
+      const res = await fetch(`${remoteUrl}/detect`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(10000),
+        body: JSON.stringify({
+          imageBase64: imageBuffer.toString('base64'),
+          conf
+        })
+      });
+      if (res.ok) {
+        return await res.json();
+      }
+      console.warn(`[YOLO11s REMOTE FALLBACK] HTTP ${res.status}, falling back to local worker`);
+    } catch (err) {
+      console.warn('[YOLO11s REMOTE FALLBACK]', err.message);
+    }
+  }
+
   try {
     const proc = await ensureWorker();
     const id = nextReqId++;
