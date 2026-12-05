@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ShieldAlert, MapPin, FileText, Users, Bell, Search, Layers } from 'lucide-react';
+import { ShieldAlert, MapPin, FileText, Users, Bell, Search, Layers, Download, BarChart3 } from 'lucide-react';
 import InteractiveMap from './InteractiveMap';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
@@ -33,19 +33,23 @@ export default function AdminPortal({
   const [officeNotifications, setOfficeNotifications] = useState([]);
   const [unreadNotificationsCount, setUnreadNotificationsCount] = useState(0);
   const [loadingAdminData, setLoadingAdminData] = useState(false);
+  const [analytics, setAnalytics] = useState(null);
+  const [exportingCsv, setExportingCsv] = useState(false);
 
   const loadAdminDirectory = async () => {
     setLoadingAdminData(true);
     try {
-      const [usersData, notifData, workersData] = await Promise.all([
+      const [usersData, notifData, workersData, analyticsData] = await Promise.all([
         api.getAdminUsers(region?.shardId),
         api.getOfficeNotifications(region?.shardId),
-        api.getAdminWorkers(region?.shardId).catch(() => [])
+        api.getAdminWorkers(region?.shardId).catch(() => []),
+        api.getAdminAnalytics(region?.shardId).catch(() => null)
       ]);
       setAdminUsers(usersData);
       setOfficeNotifications(notifData.notifications || []);
       setUnreadNotificationsCount(notifData.unreadCount || 0);
       setAdminWorkers(workersData);
+      if (analyticsData) setAnalytics(analyticsData);
     } catch (err) {
       console.error('Error loading admin directory:', err);
     } finally {
@@ -304,6 +308,31 @@ export default function AdminPortal({
 
             <button
               type="button"
+              onClick={async () => {
+                setExportingCsv(true);
+                try {
+                  const blob = await api.exportAdminCsv(region?.shardId);
+                  const url = URL.createObjectURL(blob);
+                  const a = document.createElement('a');
+                  a.href = url;
+                  a.download = `civicpulse-audit-${region?.shardId || 'all'}.csv`;
+                  a.click();
+                  URL.revokeObjectURL(url);
+                } catch (err) {
+                  alert(err.message || 'CSV export failed');
+                } finally {
+                  setExportingCsv(false);
+                }
+              }}
+              disabled={exportingCsv}
+              className={`${isMobile ? 'w-full justify-center' : ''} px-3.5 py-2 bg-emerald-600 hover:bg-emerald-700 disabled:opacity-50 text-white font-bold text-xs rounded-lg shadow-sm transition-all flex items-center gap-1.5`}
+            >
+              <Download className="w-3.5 h-3.5" />
+              {exportingCsv ? 'Exporting...' : 'Export CSV'}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowMap(!showMap)}
               className={`${isMobile ? 'w-full justify-center' : ''} px-4 py-2 bg-[#003366] hover:bg-[#002244] dark:bg-sky-600 dark:hover:bg-sky-500 text-white font-bold text-xs rounded-lg shadow-sm transition-all flex items-center gap-2`}
             >
@@ -314,6 +343,31 @@ export default function AdminPortal({
         </div>
 
         <AdminStatsCards stats={stats} isMobile={isMobile} />
+
+        {analytics && (
+          <div className="bg-white dark:bg-slate-800 rounded-xl p-4 border border-[#D1D9E6] dark:border-slate-700 shadow-sm flex flex-wrap items-center justify-between gap-4 text-xs">
+            <div className="flex items-center gap-2 font-bold text-slate-800 dark:text-slate-100">
+              <BarChart3 className="w-4 h-4 text-sky-600 dark:text-sky-400" />
+              Executive SLA Summary
+            </div>
+            <div className="flex flex-wrap items-center gap-4 text-[11px] text-slate-600 dark:text-slate-300">
+              <span>
+                SLA Escalations: <strong className="text-amber-700 dark:text-amber-400">{analytics.slaBreached} ({analytics.slaBreachRatePct}%)</strong>
+              </span>
+              <span>
+                Avg Resolution:{' '}
+                <strong className="text-sky-700 dark:text-sky-300">
+                  {analytics.avgResolutionHours != null ? `${analytics.avgResolutionHours}h` : 'N/A'}
+                </strong>
+              </span>
+              {analytics.byCategory?.slice(0, 3).map(cat => (
+                <span key={cat.name} className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 font-medium">
+                  {cat.name}: <strong>{cat.total}</strong>
+                </span>
+              ))}
+            </div>
+          </div>
+        )}
 
         {showMap && (
           <div className="bg-white dark:bg-slate-800 p-4 rounded-2xl border border-slate-200 dark:border-slate-700 shadow-sm space-y-3 transition-colors">

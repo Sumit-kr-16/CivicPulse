@@ -240,9 +240,8 @@ export const api = {
   },
 
   async detectCivicIssue(base64Image, issueTitle = '', category = '') {
-    const res = await fetch(`${API_BASE}/ai/detect`, {
+    const res = await authFetch(`${API_BASE}/ai/detect`, {
       method: 'POST',
-      credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ base64Image, issueTitle, category })
     });
@@ -335,6 +334,20 @@ export const api = {
     const res = await authFetch(`${API_BASE}/admin/workers${q}`);
     if (!res.ok) throw new Error('Failed to fetch field workers');
     return await res.json();
+  },
+
+  async getAdminAnalytics(shardId) {
+    const q = shardId ? `?shardId=${encodeURIComponent(shardId)}` : '';
+    const res = await authFetch(`${API_BASE}/admin/analytics${q}`);
+    if (!res.ok) throw new Error('Failed to fetch analytics');
+    return await res.json();
+  },
+
+  async exportAdminCsv(shardId) {
+    const q = shardId ? `?shardId=${encodeURIComponent(shardId)}` : '';
+    const res = await authFetch(`${API_BASE}/admin/export-csv${q}`);
+    if (!res.ok) throw new Error('Failed to export CSV report');
+    return await res.blob();
   },
 
   async assignWorker(complaintId, workerId) {

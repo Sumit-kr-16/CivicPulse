@@ -62,4 +62,127 @@ router.get('/verification-logs', requireAdmin, async (req, res) => {
   res.json(logs);
 });
 
+router.get('/analytics', requireAdmin, async (req, res) => {
+  const { shardId } = req.query;
+  const complaints = await db.getComplaints({ shardId, limit: 1000 });
+  const total = complaints.length;
+  const resolved = complaints.filter(c => c.status === 'Resolved');
+  const pending = complaints.filter(c => c.status === 'Pending').length;
+  const inProgress = complaints.filter(c => c.status === 'In Progress').length;
+  const pendingVerification = complaints.filter(c => c.status === 'Pending Verification').length;
+  const slaBreached = complaints.filter(c => Number(c.escalationLevel || 0) > 0).length;
+
+  let resolutionHoursSum = 0;
+  let resolutionHoursCount = 0;
+  for (const c of resolved) {
+    const startMs = Date.parse(c.createdAt || '');
+    const endMs = Date.parse(c.resolvedAt || c.updatedAt || '');
+    if (Number.isFinite(startMs) && Number.isFinite(endMs) && endMs >= startMs) {
+      resolutionHoursSum += (endMs - startMs) / (1000 * 60 * 60);
+      resolutionHoursCount += 1;
+    }
+  }
+
+  const catMap = new Map();
+  const wardMap = new Map();
+  const sevMap = { Low: 0, Medium: 0, High: 0, 'Critical Crisis': 0 };
+
+  for (const c of complaints) {
+    const cat = c.category || 'General Municipal';
+    const curCat = catMap.get(cat) || { name: cat, total: 0, resolved: 0 };
+    curCat.total += 1;
+    if (c.status === 'Resolved') curCat.resolved += 1;
+    catMap.set(cat, curCat);
+
+    const ward = c.ward || 'Unassigned Ward';
+    wardMap.set(ward, (wardMap.get(ward) || 0) + 1);
+
+    const sev = c.severity || 'Medium';
+    sevMap[sev] = (sevMap[sev] || 0) + 1;
+  }
+
+  res.json({
+    total,
+    resolved: resolved.length,
+    pending,
+    inProgress,
+    pendingVerification,
+    slaBreached,
+    slaBreachRatePct: total > 0 ? Math.round((slaBreached / total) * 100) : 0,
+    resolutionRatePct: total > 0 ? Math.round((resolved.length / total) * 100) : 0,
+    avgResolutionHours: resolutionHoursCount > 0 ? Math.round((resolutionHoursSum / resolutionHoursCount) * 10) / 10 : null,
+    byCategory: Array.from(catMap.values()).sort((a, b) => b.total - a.total),
+    byWard: Array.from(wardMap.entries())
+      .map(([name, count]) => ({ name, total: count }))
+      .sort((a, b) => b.total - a.total)
+      .slice(0, 8),
+    bySeverity: sevMap
+  });
+});
+
+function csvEscape(value) {
+  const str = String(value ?? '').replace(/\r?\n/g, ' ');
+  if (/[",]/.test(str)) {
+    return `"${str.replace(/"/g, '""')}"`;
+  }
+  return str;
+}
+
+router.get('/export-csv', requireAdmin, async (req, res) => {
+  const { shardId, status } = req.query;
+  const complaints = await db.getComplaints({ shardId, status, limit: 2000 });
+  const headers = [
+    'Ticket ID',
+    'Title',
+    'Category',
+    'Department',
+    'Severity',
+    'Status',
+    'Ward',
+    'City',
+    'State',
+    'Address',
+    'Latitude',
+    'Longitude',
+    'Supporters',
+    'AI Engine',
+    'AI Detected Class',
+    'Routed Office',
+    'Created At',
+    'Resolved At'
+  ];
+
+  const rows = [headers.join(',')];
+  for (const c of complaints) {
+    rows.push(
+      [
+        c.id,
+        c.issueTitle,
+        c.category,
+        c.department,
+        c.severity,
+        c.status,
+        c.ward,
+        c.city,
+        c.state,
+        c.address,
+        c.latitude,
+        c.longitude,
+        c.supporterCount || 1,
+        c.aiMetadata?.engine || '',
+        c.aiMetadata?.detectedClass || '',
+        c.routedOffice?.name || '',
+        c.createdAt || '',
+        c.resolvedAt || ''
+      ]
+        .map(csvEscape)
+        .join(',')
+    );
+  }
+
+  res.setHeader('Content-Type', 'text/csv; charset=utf-8');
+  res.setHeader('Content-Disposition', 'attachment; filename="civicpulse-audit-report.csv"');
+  res.send(rows.join('\n'));
+});
+
 export default router;

@@ -9,8 +9,24 @@ import { REGIONAL_SHARDS, REGION_PRESETS, findNearestOffice, loadGovernmentOffic
 import { processEvidenceImage } from '../services/imageProcessor.js';
 import { uploadBuffer } from '../services/storageService.js';
 import { analyzeCivicEvidence, translateBatch } from '../services/aiTriageService.js';
+import { authenticateToken } from '../middleware/auth.js';
 
 const router = Router();
+const aiRateBuckets = new Map();
+
+function aiQuotaMiddleware(req, res, next) {
+  const key = req.user?.id || req.ip || 'anon';
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const maxRequests = 25;
+  const timestamps = (aiRateBuckets.get(key) || []).filter(ts => now - ts < windowMs);
+  if (timestamps.length >= maxRequests) {
+    return res.status(429).json({ error: 'AI vision quota exceeded. Please try again in a few minutes.' });
+  }
+  timestamps.push(now);
+  aiRateBuckets.set(key, timestamps);
+  next();
+}
 
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
@@ -181,7 +197,7 @@ router.post('/upload', async (req, res) => {
   });
 });
 
-router.post('/ai/detect', async (req, res) => {
+router.post('/ai/detect', authenticateToken, aiQuotaMiddleware, async (req, res) => {
   const { base64Image, issueTitle = '', category = '', description = '' } = req.body || {};
   if (!base64Image || typeof base64Image !== 'string') {
     return res.status(400).json({ error: 'base64Image is required' });
