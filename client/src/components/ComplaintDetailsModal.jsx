@@ -217,6 +217,30 @@ export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpda
                       {complaint.adminNotes}
                     </div>
                   )}
+
+                  {complaint.aiMetadata && (
+                    <div className="p-2.5 bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 rounded-lg text-indigo-950 dark:text-indigo-200 space-y-1">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="font-bold text-[10px] uppercase tracking-wider text-indigo-700 dark:text-indigo-400">
+                          AI Vision Triage ({complaint.aiMetadata.model || complaint.aiMetadata.engine})
+                        </span>
+                        {complaint.aiMetadata.confidence != null && (
+                          <span className="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-indigo-100 dark:bg-indigo-900 text-indigo-700 dark:text-indigo-300">
+                            {Math.round(complaint.aiMetadata.confidence * 100)}% conf
+                          </span>
+                        )}
+                      </div>
+                      {complaint.aiMetadata.detectedClass ? (
+                        <p className="text-[11px] font-semibold">
+                          Detected: {complaint.aiMetadata.detectedClass} → {complaint.aiMetadata.suggestedCategory} ({complaint.aiMetadata.suggestedSeverity})
+                        </p>
+                      ) : (
+                        <p className="text-[11px]">
+                          Engine: {complaint.aiMetadata.engine} • Suggested: {complaint.aiMetadata.suggestedCategory} ({complaint.aiMetadata.suggestedSeverity})
+                        </p>
+                      )}
+                    </div>
+                  )}
                 </div>
               </div>
 

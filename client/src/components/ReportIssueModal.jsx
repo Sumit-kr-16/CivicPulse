@@ -38,22 +38,23 @@ const INDIAN_VOICE_LANGUAGES = [
   { code: 'as-IN', label: 'অসমীয়া (Assamese)' }
 ];
 
-export default function ReportIssueModal({ onClose, onSuccess, darkMode = false }) {
+export default function ReportIssueModal({ onClose, onSuccess, darkMode = false, initialCapture = null }) {
   const { user } = useAuth();
   const { region } = useLocationContext();
   const { currentLanguage } = useLanguage();
 
   const wardOptions = CITY_WARDS.filter(w => w !== 'All Wards');
   const [selectedIssue, setSelectedIssue] = useState(null);
+  const [severityOverride, setSeverityOverride] = useState(null);
   const [description, setDescription] = useState('');
   const [ward, setWard] = useState(
     wardOptions.includes(user?.ward) ? user.ward : wardOptions[0]
   );
-  const [address, setAddress] = useState(user?.address || region?.label || 'Near City Center');
-  const [latitude, setLatitude] = useState(region?.lat || 21.1702);
-  const [longitude, setLongitude] = useState(region?.lng || 72.8311);
-  const [accuracy, setAccuracy] = useState(3.5);
-  const [geotaggedImage, setGeotaggedImage] = useState(null);
+  const [address, setAddress] = useState(initialCapture?.address || user?.address || region?.label || 'Near City Center');
+  const [latitude, setLatitude] = useState(initialCapture?.latitude ?? region?.lat ?? 21.1702);
+  const [longitude, setLongitude] = useState(initialCapture?.longitude ?? region?.lng ?? 72.8311);
+  const [accuracy, setAccuracy] = useState(initialCapture?.accuracy ?? 3.5);
+  const [geotaggedImage, setGeotaggedImage] = useState(initialCapture?.imageUrl || null);
 
   const [showCamera, setShowCamera] = useState(false);
   const [showMapPicker, setShowMapPicker] = useState(false);
@@ -61,6 +62,8 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
   const [error, setError] = useState(null);
   const [duplicateMatch, setDuplicateMatch] = useState(null);
   const [uploadedEvidenceUrl, setUploadedEvidenceUrl] = useState(null);
+  const [aiDetecting, setAiDetecting] = useState(false);
+  const [aiDetection, setAiDetection] = useState(null);
 
   // Description Input Mode: 'text' | 'voice'
   const [inputMode, setInputMode] = useState('text');
@@ -77,13 +80,41 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
   const [voiceError, setVoiceError] = useState(null);
   const recognitionRef = useRef(null);
 
+  const runAiDetection = async (imageUrl, issue = selectedIssue) => {
+    if (!navigator.onLine || !imageUrl) return;
+    setAiDetecting(true);
+    setAiDetection(null);
+    try {
+      const res = await api.detectCivicIssue(
+        imageUrl,
+        issue?.title || '',
+        issue?.category || ''
+      );
+      setAiDetection(res);
+    } catch {
+      // Non-blocking AI preview
+    } finally {
+      setAiDetecting(false);
+    }
+  };
+
   useEffect(() => {
+    if (initialCapture?.imageUrl) {
+      runAiDetection(initialCapture.imageUrl, selectedIssue);
+    }
     return () => {
       try {
         recognitionRef.current?.stop();
       } catch {}
     };
   }, []);
+
+  useEffect(() => {
+    setSeverityOverride(null);
+    if (geotaggedImage) {
+      runAiDetection(geotaggedImage, selectedIssue);
+    }
+  }, [selectedIssue?.id]);
 
   const runNlpRefine = async textToRefine => {
     const cleanText = String(textToRefine || '').trim();
@@ -168,7 +199,7 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
   };
 
   // Handle capture from GeotagCamera component
-  const handleCameraCapture = captureData => {
+  const handleCameraCapture = async captureData => {
     setGeotaggedImage(captureData.imageUrl);
     setLatitude(captureData.latitude);
     setLongitude(captureData.longitude);
@@ -177,6 +208,7 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
       setAddress(captureData.address);
     }
     setShowCamera(false);
+    await runAiDetection(captureData.imageUrl, selectedIssue);
   };
 
   // Form Submission
@@ -192,6 +224,10 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
       setError('A geotagged photo of the issue is required for municipal verification.');
       return;
     }
+    if (aiDetection?.isValidCivicPhoto === false || aiDetection?.matchesReportedIssue === false) {
+      setError(aiDetection.rejectionReason || 'AI could not verify that this photo matches the reported civic issue. Please retake a matching photo or select the right issue.');
+      return;
+    }
     if (!address.trim()) {
       setError('Please enter the street address or location landmark.');
       return;
@@ -199,12 +235,13 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
 
     setSubmitting(true);
     setDuplicateMatch(null);
+    const effectiveSeverity = severityOverride || selectedIssue.severity || 'Medium';
     const basePayload = {
       issueId: selectedIssue.id,
       issueTitle: selectedIssue.title,
       category: selectedIssue.category,
       department: selectedIssue.department,
-      severity: selectedIssue.severity,
+      severity: effectiveSeverity,
       description,
       ward,
       state: region?.state || '',
@@ -401,6 +438,111 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
                   </p>
                   <div className="mt-3 inline-flex items-center gap-1.5 text-xs font-semibold text-sky-700 dark:text-sky-300 bg-white dark:bg-slate-800 px-3 py-1 rounded-full border border-sky-200 dark:border-sky-800 shadow-sm">
                     <Sparkles className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" /> Tap to Launch Camera
+                  </div>
+                </div>
+              )}
+
+              {aiDetecting && (
+                <div className="mt-2 p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-xs text-indigo-700 dark:text-indigo-300 flex items-center gap-2">
+                  <Sparkles className="w-4 h-4 animate-pulse" />
+                  AI is inspecting the photo &amp; verifying it matches your selected issue...
+                </div>
+              )}
+
+              {!aiDetecting && aiDetection && (aiDetection.isValidCivicPhoto === false || aiDetection.matchesReportedIssue === false) && (
+                <div className="mt-2 p-3 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-red-700 dark:text-red-300 flex items-center gap-1.5">
+                      <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                      {aiDetection.isValidCivicPhoto === false
+                        ? 'AI Rejected Photo (Not a Valid Civic Photo)'
+                        : 'AI Mismatch: Photo Does Not Match Selected Issue'}
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => runAiDetection(geotaggedImage, selectedIssue)}
+                      className="px-2 py-0.5 rounded-md bg-red-100 hover:bg-red-200 dark:bg-red-900/60 text-red-800 dark:text-red-200 font-semibold text-[11px]"
+                    >
+                      Re-check
+                    </button>
+                  </div>
+                  {aiDetection.whatIsInPhoto && (
+                    <p className="text-[11px] text-red-800 dark:text-red-200">
+                      <strong>AI sees:</strong> {aiDetection.whatIsInPhoto}
+                    </p>
+                  )}
+                  <p className="text-[11px] text-red-700 dark:text-red-300 leading-relaxed">
+                    {aiDetection.rejectionReason ||
+                      'This photo does not match the reported civic issue. Please retake a clear photo of the issue or choose the matching issue above.'}
+                  </p>
+                </div>
+              )}
+
+              {!aiDetecting && aiDetection && aiDetection.verificationUnavailable && (
+                <div className="mt-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-300 dark:border-amber-800 text-xs flex items-center justify-between gap-2">
+                  <span className="font-semibold text-amber-800 dark:text-amber-300 flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4 flex-shrink-0" />
+                    AI Vision service was busy. Click Re-check to verify photo match.
+                  </span>
+                  <button
+                    type="button"
+                    onClick={() => runAiDetection(geotaggedImage, selectedIssue)}
+                    className="px-2.5 py-1 rounded-md bg-amber-600 hover:bg-amber-700 text-white font-semibold text-[11px] flex-shrink-0"
+                  >
+                    Re-check
+                  </button>
+                </div>
+              )}
+
+              {!aiDetecting && aiDetection && !aiDetection.verificationUnavailable && aiDetection.isValidCivicPhoto !== false && aiDetection.matchesReportedIssue !== false && (
+                <div className="mt-2 p-3 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 text-xs space-y-1.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-bold text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
+                      <CheckCircle2 className="w-4 h-4 text-emerald-600 dark:text-emerald-400 flex-shrink-0" />
+                      {aiDetection.detectedClass
+                        ? `AI Verified: ${aiDetection.detectedClass} (Matches Issue)`
+                        : 'AI Verified: Photo Matches Reported Issue'}
+                    </span>
+                    <div className="flex items-center gap-1.5">
+                      {aiDetection.confidence != null && (
+                        <span className="font-mono text-[11px] font-bold px-2 py-0.5 rounded-full bg-emerald-100 dark:bg-emerald-900 text-emerald-800 dark:text-emerald-200">
+                          {Math.round(aiDetection.confidence * 100)}%
+                        </span>
+                      )}
+                      <button
+                        type="button"
+                        onClick={() => runAiDetection(geotaggedImage, selectedIssue)}
+                        className="px-2 py-0.5 rounded-md bg-white/80 hover:bg-white dark:bg-slate-800 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-700 font-semibold text-[11px]"
+                      >
+                        Re-check
+                      </button>
+                    </div>
+                  </div>
+                  {aiDetection.whatIsInPhoto && (
+                    <p className="text-[11px] text-emerald-800 dark:text-emerald-200">
+                      <strong>AI sees:</strong> {aiDetection.whatIsInPhoto}
+                    </p>
+                  )}
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] text-emerald-700 dark:text-emerald-300">
+                    <span>
+                      Category: <strong>{aiDetection.suggestedCategory}</strong> • Severity:{' '}
+                      <strong>{aiDetection.suggestedSeverity}</strong>
+                      {severityOverride && (
+                        <span className="ml-1.5 text-emerald-700 dark:text-emerald-400 font-semibold">
+                          (Applied: {severityOverride})
+                        </span>
+                      )}
+                    </span>
+                    {aiDetection.suggestedSeverity &&
+                      aiDetection.suggestedSeverity !== (severityOverride || selectedIssue?.severity || 'Medium') && (
+                        <button
+                          type="button"
+                          onClick={() => setSeverityOverride(aiDetection.suggestedSeverity)}
+                          className="px-2.5 py-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 text-white font-semibold transition-colors"
+                        >
+                          Apply {aiDetection.suggestedSeverity}
+                        </button>
+                      )}
                   </div>
                 </div>
               )}
@@ -633,8 +775,8 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false 
             <button
               type="button"
               onClick={handleSubmit}
-              disabled={submitting}
-              className="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-sky-600/30 flex items-center gap-1.5"
+              disabled={submitting || aiDetecting || aiDetection?.isValidCivicPhoto === false || aiDetection?.matchesReportedIssue === false}
+              className="px-5 py-2.5 bg-sky-600 hover:bg-sky-500 disabled:opacity-50 disabled:cursor-not-allowed text-white text-xs font-bold rounded-xl transition-all shadow-md shadow-sky-600/30 flex items-center gap-1.5"
             >
               {submitting ? (
                 <>

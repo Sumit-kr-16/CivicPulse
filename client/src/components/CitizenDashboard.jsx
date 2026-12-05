@@ -48,10 +48,10 @@ export default function CitizenDashboard({
       const matchStatus = statusFilter === 'All' || c.status.toLowerCase() === statusFilter.toLowerCase();
       const matchSearch =
         searchTerm === '' ||
-        c.issueTitle.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.id.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.address.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        c.category.toLowerCase().includes(searchTerm.toLowerCase());
+        (c.issueTitle || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.id || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.address || '').toLowerCase().includes(searchTerm.toLowerCase()) ||
+        (c.category || '').toLowerCase().includes(searchTerm.toLowerCase());
       return isMine && matchStatus && matchSearch;
     });
   }, [complaints, user, statusFilter, searchTerm]);
@@ -261,7 +261,7 @@ export default function CitizenDashboard({
                     <span className="truncate font-medium text-slate-800 dark:text-slate-200">{item.address}</span>
                   </div>
                   <div className="flex items-center justify-between text-[11px] text-slate-400 dark:text-slate-500 font-mono">
-                    <span>GPS: {item.latitude?.toFixed(4)}°, {item.longitude?.toFixed(4)}°</span>
+                    <span>GPS: {Number(item.latitude || 0).toFixed(4)}°, {Number(item.longitude || 0).toFixed(4)}°</span>
                     <span>Acc: ±{item.accuracy || 3.5}m</span>
                   </div>
                 </div>

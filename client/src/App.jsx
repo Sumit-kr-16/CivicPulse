@@ -55,6 +55,7 @@ export default function App() {
   // Modals
   const [selectedComplaint, setSelectedComplaint] = useState(null);
   const [showReportModal, setShowReportModal] = useState(false);
+  const [pendingCapture, setPendingCapture] = useState(null);
   const [showStandaloneCamera, setShowStandaloneCamera] = useState(false);
   const [successToast, setSuccessToast] = useState(null);
   const [offlineCount, setOfflineCount] = useState(0);
@@ -422,9 +423,13 @@ export default function App() {
       {/* Modals */}
       {showReportModal && !isAdmin && (
         <ReportIssueModal
-          onClose={() => setShowReportModal(false)}
+          onClose={() => {
+            setShowReportModal(false);
+            setPendingCapture(null);
+          }}
           onSuccess={handleReportSuccess}
           darkMode={darkMode}
+          initialCapture={pendingCapture}
         />
       )}
 
@@ -441,6 +446,7 @@ export default function App() {
       {showStandaloneCamera && !isAdmin && (
         <GeotagCamera
           onCapture={data => {
+            setPendingCapture(data);
             setShowStandaloneCamera(false);
             setShowReportModal(true);
           }}

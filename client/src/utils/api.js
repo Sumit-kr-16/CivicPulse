@@ -239,6 +239,18 @@ export const api = {
     return data;
   },
 
+  async detectCivicIssue(base64Image, issueTitle = '', category = '') {
+    const res = await fetch(`${API_BASE}/ai/detect`, {
+      method: 'POST',
+      credentials: 'include',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ base64Image, issueTitle, category })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'AI detection failed');
+    return data;
+  },
+
   // Complaints
   async getComplaints(params = {}) {
     const query = new URLSearchParams();
