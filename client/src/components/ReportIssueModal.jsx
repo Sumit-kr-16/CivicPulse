@@ -279,6 +279,7 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false,
       const payload = {
         ...basePayload,
         imageUrl: uploadRes.url,
+        mediaHash: uploadRes.mediaHash || null,
         aiMetadata: uploadRes.aiMetadata || null
       };
 

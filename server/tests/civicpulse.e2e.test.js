@@ -397,4 +397,124 @@ describe('CivicPulse End-to-End Backend Verification (Isolated SQLite)', () => {
       .send({ email: 'citizen@example.com', password: 'Citizen@123' });
     expect([401, 403]).toContain(loginAfter.status);
   });
+
+  it('7. Hybrid Tamper-Evident Multi-Shard Blockchain Ledger & Tamper Detection', async () => {
+    const adm = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'admin@civicpulse.gov', password: 'Admin@123' });
+    const cit = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'aarav.mehta@gmail.com', password: 'Google@123' });
+    const wrk = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'worker.west@civicpulse.gov', password: 'Worker@123' });
+
+    // Legacy pre-ledger complaint (created without ledger anchor) returns LEGACY_UNANCHORED
+    const legacyComp = await db.createComplaint({
+      userId: wrk.body.user.id,
+      userName: wrk.body.user.name,
+      userEmail: wrk.body.user.email,
+      issueId: 'vitest-legacy-1',
+      issueTitle: 'Pre-Ledger Legacy Issue',
+      category: 'Roads & Footpaths',
+      department: 'Roads & Infrastructure Dept',
+      severity: 'Low',
+      latitude: 21.1702,
+      longitude: 72.8311,
+      address: 'Ring Road, Surat',
+      ward: 'Ward 1 - Central Market',
+      shardId: 'shard_west',
+      imageUrl: TINY_PNG
+    });
+    const legacyProof = await request(app).get(`/api/public/track/${legacyComp.id}/proof`);
+    expect(legacyProof.status).toBe(200);
+    expect(legacyProof.body.status).toBe('LEGACY_UNANCHORED');
+
+    const sharp = (await import('sharp')).default;
+    const validPngBuf = await sharp({
+      create: { width: 64, height: 64, channels: 3, background: { r: 100, g: 120, b: 140 } }
+    }).png().toBuffer();
+    const validPng = `data:image/png;base64,${validPngBuf.toString('base64')}`;
+
+    const up = await request(app)
+      .post('/api/upload')
+      .send({ base64Image: validPng, filename: 'ledger-evidence.png' });
+    expect(up.status).toBe(200);
+    expect(up.body.mediaHash).toMatch(/^[a-f0-9]{64}$/);
+
+    const created = await request(app)
+      .post('/api/complaints')
+      .set('Authorization', `Bearer ${adm.body.token}`)
+      .send({
+        issueId: 'vitest-ledger-1',
+        issueTitle: 'Ledger Test Pothole',
+        category: 'Roads & Footpaths',
+        department: 'Roads & Infrastructure Dept',
+        severity: 'High',
+        description: 'Testing multi-shard blockchain ledger',
+        ward: 'Ward 4 - Green Park',
+        address: 'Adajan, Surat',
+        latitude: 21.195,
+        longitude: 72.795,
+        shardId: 'shard_west',
+        imageUrl: up.body.url,
+        mediaHash: up.body.mediaHash
+      });
+    expect(created.status).toBe(201);
+    const cid = created.body.id;
+
+    const assigned = await request(app)
+      .post(`/api/complaints/${cid}/assign`)
+      .set('Authorization', `Bearer ${adm.body.token}`)
+      .send({ workerId: wrk.body.user.id });
+    expect(assigned.status).toBe(200);
+
+    const proofRes = await request(app)
+      .post(`/api/complaints/${cid}/worker-resolve`)
+      .set('Authorization', `Bearer ${wrk.body.token}`)
+      .send({
+        afterImageUrl: up.body.url,
+        afterLocation: { latitude: 21.1951, longitude: 72.7951 },
+        notes: 'Filled pothole with hot mix',
+        resolutionMediaHash: up.body.mediaHash
+      });
+    expect(proofRes.status).toBe(200);
+
+    // Verify chain & ticket proof
+    const chainCheck = await request(app).get('/api/public/verify-chain?shard=shard_west');
+    expect(chainCheck.status).toBe(200);
+    expect(chainCheck.body.valid).toBe(true);
+
+    const ticketProof = await request(app).get(`/api/public/track/${cid}/proof`);
+    expect(ticketProof.status).toBe(200);
+    expect(ticketProof.body.valid).toBe(true);
+    expect(ticketProof.body.dbMatchesLedger).toBe(true);
+    expect(ticketProof.body.status).toBe('VERIFIED');
+    expect(ticketProof.body.blocks.map(b => b.eventType)).toEqual(['CREATED', 'ASSIGNED', 'FIELD_PROOF']);
+
+    // Ensure zero PII in ledger snapshot
+    const serialized = JSON.stringify(ticketProof.body.blocks);
+    expect(serialized).not.toContain('aarav.mehta@gmail.com');
+
+    // Tamper Test A: Direct SQL update on complaints.status
+    const { DatabaseSync } = await import('node:sqlite');
+    const rawDb = new DatabaseSync(TEST_DB_PATH);
+    rawDb.prepare("UPDATE complaints SET status = 'Resolved' WHERE id = ?").run(cid);
+
+    const dbTamperProof = await request(app).get(`/api/public/track/${cid}/proof`);
+    expect(dbTamperProof.body.dbMatchesLedger).toBe(false);
+    expect(dbTamperProof.body.status).toBe('TAMPER_DETECTED');
+
+    // Restore complaint status, then Tamper Test B: Direct SQL update on blockchain_ledger
+    rawDb.prepare("UPDATE complaints SET status = 'Pending Verification' WHERE id = ?").run(cid);
+    rawDb
+      .prepare("UPDATE blockchain_ledger SET payload_snapshot = '{\"status\":\"Hacked\"}' WHERE complaint_id = ? AND event_type = 'CREATED'")
+      .run(cid);
+
+    const chainTampered = await request(app).get('/api/public/verify-chain?shard=shard_west');
+    expect(chainTampered.status).toBe(200);
+    expect(chainTampered.body.valid).toBe(false);
+    expect(chainTampered.body.brokenAt).toBeTruthy();
+    rawDb.close();
+  });
 });

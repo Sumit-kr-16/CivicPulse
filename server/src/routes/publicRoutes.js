@@ -10,6 +10,7 @@ import { processEvidenceImage } from '../services/imageProcessor.js';
 import { uploadBuffer } from '../services/storageService.js';
 import { analyzeCivicEvidence, verifyRepairPhoto, translateBatch } from '../services/aiTriageService.js';
 import { authenticateToken } from '../middleware/auth.js';
+import { verifyShardChain, verifyAllChains, getComplaintProof } from '../services/blockchainService.js';
 
 const router = Router();
 const aiRateBuckets = new Map();
@@ -159,6 +160,7 @@ router.post('/upload', async (req, res) => {
         contentType: processed.contentType,
         sizeBytes: processed.buffer.length,
         redactedCount: processed.redactedCount,
+        mediaHash: processed.mediaHash,
         aiMetadata: triage
       });
     } catch (e) {
@@ -205,6 +207,7 @@ router.post('/upload', async (req, res) => {
         contentType: processed.contentType,
         sizeBytes: processed.buffer.length,
         redactedCount: processed.redactedCount,
+        mediaHash: processed.mediaHash,
         aiMetadata: triage
       });
     } catch (e) {
@@ -256,6 +259,47 @@ router.post('/ai/verify-repair', authenticateToken, aiQuotaMiddleware, async (re
     category
   });
   return res.json(result);
+});
+
+router.get('/public/verify-chain', async (req, res) => {
+  const shardId = typeof req.query.shard === 'string' && req.query.shard.trim() ? req.query.shard.trim() : null;
+  if (shardId) {
+    const shardRes = await verifyShardChain(db, shardId);
+    return res.json({
+      valid: shardRes.valid,
+      totalBlocks: shardRes.totalBlocks,
+      shards: [shardRes],
+      ...(shardRes.brokenAt !== undefined ? { brokenAt: { shardId, blockIndex: shardRes.brokenAt }, reason: shardRes.reason } : {})
+    });
+  }
+  const result = await verifyAllChains(db);
+  return res.json(result);
+});
+
+router.get('/public/track/:id/proof', async (req, res) => {
+  const proof = await getComplaintProof(db, req.params.id);
+  if (!proof) return res.status(404).json({ error: 'Ticket not found' });
+  return res.json(proof);
+});
+
+router.get('/public/ledger', async (req, res) => {
+  const shardId = typeof req.query.shard === 'string' && req.query.shard.trim() ? req.query.shard.trim() : undefined;
+  const limit = Math.min(Math.max(1, Number(req.query.limit) || 50), 200);
+  const offset = Math.max(0, Number(req.query.offset) || 0);
+  const blocks = await db.getLedgerBlocks({ shardId, limit, offset, order: 'DESC' });
+  return res.json({
+    blocks: blocks.map(b => {
+      let payloadData = {};
+      try {
+        payloadData = JSON.parse(b.payloadSnapshot);
+      } catch {
+        payloadData = {};
+      }
+      return { ...b, payloadData };
+    }),
+    limit,
+    offset
+  });
 });
 
 router.get('/public/scorecard', cacheMiddleware(30), async (req, res) => {

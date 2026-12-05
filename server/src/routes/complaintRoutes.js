@@ -9,6 +9,7 @@ import { notifyUser } from '../services/notificationService.js';
 import { resolveShard, pickShardNode, findNearestOffice, haversineKm, loadGovernmentOffices } from '../services/shardingService.js';
 import { analyzeCivicEvidence, normalizeVoiceGrievance } from '../services/aiTriageService.js';
 import { enqueueBackgroundJob } from '../jobs/taskQueue.js';
+import { appendBlock } from '../services/blockchainService.js';
 
 const router = Router();
 
@@ -268,6 +269,21 @@ router.post('/', authenticateToken, async (req, res) => {
     geotagVerified
   });
 
+  await appendBlock(db, {
+    shardId: resolvedShard,
+    complaintId: complaint.id,
+    eventType: 'CREATED',
+    actorRole: normalizeRole(req.user.role || 'citizen'),
+    data: {
+      status: complaint.status,
+      category: complaint.category,
+      h3_index: complaint.routedOffice?.complaintH3Res7 || null,
+      lat: complaint.latitude,
+      lng: complaint.longitude,
+      mediaHash: req.body.mediaHash || req.body.aiMetadata?.mediaHash || null
+    }
+  });
+
   invalidateCache(['/api/complaints', '/api/stats', '/api/admin/analytics']);
 
   enqueueBackgroundJob(`office-alert-${complaint.id}`, async () => {
@@ -342,6 +358,16 @@ router.patch('/:id/status', requireAdmin, async (req, res) => {
     entityId: updated.id,
     details: { status, actionTitle }
   });
+  await appendBlock(db, {
+    shardId: updated.shardId || 'shard_west',
+    complaintId: updated.id,
+    eventType: updated.status === 'Resolved' ? 'RESOLVED' : updated.status === 'Escalated' ? 'SLA_ESCALATED' : 'ASSIGNED',
+    actorRole: 'ADMIN',
+    data: {
+      status: updated.status,
+      action_title: actionTitle || null
+    }
+  });
   invalidateCache(['/api/complaints', '/api/stats']);
   res.json(updated);
 });
@@ -377,6 +403,16 @@ router.post('/:id/resolve', requireAdmin, async (req, res) => {
     entityType: 'complaint',
     entityId: updated.id,
     details: { notes }
+  });
+  await appendBlock(db, {
+    shardId: updated.shardId || 'shard_west',
+    complaintId: updated.id,
+    eventType: 'RESOLVED',
+    actorRole: 'ADMIN',
+    data: {
+      status: updated.status,
+      resolution_mediaHash: req.body.resolutionMediaHash || null
+    }
   });
   invalidateCache(['/api/complaints', '/api/stats']);
   res.json(updated);
@@ -420,6 +456,18 @@ router.post('/:id/assign', requireAdmin, async (req, res) => {
     type: 'info'
   });
 
+  await appendBlock(db, {
+    shardId: updated.shardId || 'shard_west',
+    complaintId: updated.id,
+    eventType: 'ASSIGNED',
+    actorRole: 'ADMIN',
+    data: {
+      status: updated.status,
+      assigned_worker_id: worker.id,
+      shard_id: updated.shardId || 'shard_west'
+    }
+  });
+
   invalidateCache(['/api/complaints', '/api/stats']);
   res.json(updated);
 });
@@ -456,6 +504,15 @@ router.patch('/:id/worker-status', requireRole(['FIELD_WORKER', 'DEPT_ADMIN', 'S
     entityType: 'complaint',
     entityId: updated.id,
     details: { status }
+  });
+  await appendBlock(db, {
+    shardId: updated.shardId || 'shard_west',
+    complaintId: updated.id,
+    eventType: 'ASSIGNED',
+    actorRole: rbac === 'FIELD_WORKER' ? 'FIELD_WORKER' : 'ADMIN',
+    data: {
+      status: updated.status
+    }
   });
   invalidateCache(['/api/complaints', '/api/stats']);
   res.json(updated);
@@ -519,6 +576,20 @@ router.post('/:id/worker-resolve', requireRole(['FIELD_WORKER', 'DEPT_ADMIN', 'S
     type: 'success'
   });
 
+  await appendBlock(db, {
+    shardId: updated.shardId || 'shard_west',
+    complaintId: updated.id,
+    eventType: 'FIELD_PROOF',
+    actorRole: rbac === 'FIELD_WORKER' ? 'FIELD_WORKER' : 'ADMIN',
+    data: {
+      status: updated.status,
+      worker_lat: afterLat,
+      worker_lng: afterLng,
+      distance_m: distMeters,
+      resolution_mediaHash: req.body.resolutionMediaHash || null
+    }
+  });
+
   invalidateCache(['/api/complaints', '/api/stats']);
   res.json(updated);
 });
@@ -576,6 +647,17 @@ router.post('/:id/citizen-verify', authenticateToken, async (req, res) => {
     entityType: 'complaint',
     entityId: updated.id,
     details: { reason: action === 'reopen' ? reason.trim() : null }
+  });
+
+  await appendBlock(db, {
+    shardId: updated.shardId || 'shard_west',
+    complaintId: updated.id,
+    eventType: action === 'confirm' ? 'RESOLVED' : 'REOPENED',
+    actorRole: 'CITIZEN',
+    data: {
+      status: updated.status,
+      action
+    }
   });
 
   invalidateCache(['/api/complaints', '/api/stats']);

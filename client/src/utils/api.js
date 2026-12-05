@@ -208,6 +208,32 @@ export const api = {
     return data;
   },
 
+  async verifyChain(shard = '') {
+    const q = shard ? `?shard=${encodeURIComponent(shard)}` : '';
+    const res = await fetch(`${API_BASE}/public/verify-chain${q}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to verify blockchain ledger');
+    return data;
+  },
+
+  async getTicketProof(id) {
+    const res = await fetch(`${API_BASE}/public/track/${encodeURIComponent(id)}/proof`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load blockchain proof');
+    return data;
+  },
+
+  async getLedgerBlocks({ shard = '', limit = 50, offset = 0 } = {}) {
+    const params = new URLSearchParams();
+    if (shard) params.set('shard', shard);
+    params.set('limit', String(limit));
+    params.set('offset', String(offset));
+    const res = await fetch(`${API_BASE}/public/ledger?${params.toString()}`);
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'Failed to load ledger blocks');
+    return data;
+  },
+
   // Organizations & Regions & Issues
   async getOrganizations() {
     const res = await fetch(`${API_BASE}/organizations`);

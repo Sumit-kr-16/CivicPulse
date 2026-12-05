@@ -12,10 +12,12 @@ import {
   ExternalLink,
   SplitSquareVertical,
   Camera,
-  Layers
+  Layers,
+  Link2
 } from 'lucide-react';
 import { getStatusBadge, getSeverityBadge } from '../data/civicIssues';
 import InteractiveMap from './InteractiveMap';
+import BlockchainProofModal from './BlockchainProofModal';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 
@@ -27,6 +29,7 @@ export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpda
   const [reopenReason, setReopenReason] = useState('');
   const [verifySubmitting, setVerifySubmitting] = useState(false);
   const [verifyError, setVerifyError] = useState(null);
+  const [showProofModal, setShowProofModal] = useState(false);
 
   if (!complaint) return null;
 
@@ -57,7 +60,7 @@ export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpda
       <div className="bg-white dark:bg-slate-800 rounded-2xl shadow-2xl border border-slate-200 dark:border-slate-700 w-full max-w-3xl overflow-hidden flex flex-col max-h-[92vh] animate-in fade-in zoom-in-95 duration-200 transition-colors">
         {/* Modal Header */}
         <div className="px-5 py-4 border-b border-slate-100 dark:border-slate-700 flex items-center justify-between bg-slate-50/80 dark:bg-slate-900/50">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2">
             <span className="font-mono text-xs font-bold px-2.5 py-1 rounded-md bg-slate-200 dark:bg-slate-700 text-slate-800 dark:text-slate-200">
               {complaint.id}
             </span>
@@ -72,6 +75,14 @@ export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpda
             >
               {complaint.severity} Priority
             </span>
+            <button
+              type="button"
+              onClick={() => setShowProofModal(true)}
+              className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#0F2D52] hover:bg-[#1a4070] text-white transition-colors"
+            >
+              <Link2 className="w-3 h-3 text-sky-300" />
+              Ledger Proof
+            </button>
           </div>
           <button
             onClick={onClose}
@@ -478,6 +489,9 @@ export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpda
           </button>
         </div>
       </div>
+      {showProofModal && (
+        <BlockchainProofModal ticketId={complaint.id} onClose={() => setShowProofModal(false)} />
+      )}
     </div>
   );
 }

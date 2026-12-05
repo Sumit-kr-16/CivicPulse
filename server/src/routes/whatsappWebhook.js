@@ -8,6 +8,7 @@ import {
 import { db } from '../db/index.js';
 import { invalidateCache } from '../middleware/systemDesign.js';
 import { analyzeCivicEvidence } from '../services/aiTriageService.js';
+import { appendBlock } from '../services/blockchainService.js';
 import { resolveShard, findNearestOffice, haversineKm, loadGovernmentOffices } from '../services/shardingService.js';
 import { sendWhatsappReply } from '../services/notificationService.js';
 
@@ -154,6 +155,21 @@ router.post('/', async (req, res) => {
     aiMetadata,
     imageUrl: session.image_url,
     geotagVerified: true
+  });
+
+  await appendBlock(db, {
+    shardId: resolvedShard,
+    complaintId: complaint.id,
+    eventType: 'CREATED',
+    actorRole: 'CITIZEN',
+    data: {
+      status: complaint.status,
+      category: complaint.category,
+      h3_index: complaint.routedOffice?.complaintH3Res7 || null,
+      lat: complaint.latitude,
+      lng: complaint.longitude,
+      mediaHash: null
+    }
   });
 
   await db.createOfficeNotification({

@@ -102,7 +102,8 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
       await api.submitWorkerResolution(resolvingTicket.id, {
         afterImageUrl: uploaded.url,
         afterLocation,
-        notes: notesVal
+        notes: notesVal,
+        resolutionMediaHash: uploaded.mediaHash || null
       });
       setResolvingTicket(null);
       setAfterImage(null);

@@ -1,5 +1,5 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { ShieldAlert, MapPin, FileText, Users, Bell, Search, Layers, Download, BarChart3 } from 'lucide-react';
+import { ShieldAlert, MapPin, FileText, Users, Bell, Search, Layers, Download, BarChart3, Link2 } from 'lucide-react';
 import InteractiveMap from './InteractiveMap';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
@@ -9,6 +9,7 @@ import AdminGrievancesTab from './admin/AdminGrievancesTab';
 import AdminCitizensTab from './admin/AdminCitizensTab';
 import AdminNotificationsTab from './admin/AdminNotificationsTab';
 import AdminActionModals from './admin/AdminActionModals';
+import AdminLedgerTab from './admin/AdminLedgerTab';
 
 export default function AdminPortal({
   complaints = [],
@@ -248,6 +249,22 @@ export default function AdminPortal({
 
               <button
                 type="button"
+                onClick={() => setAdminTab('ledger')}
+                className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-between ${
+                  adminTab === 'ledger'
+                    ? 'bg-white/15 text-white shadow-sm'
+                    : 'text-slate-300 hover:bg-white/10 hover:text-white'
+                }`}
+              >
+                <span className="flex items-center gap-2.5">
+                  <Link2 className="w-4 h-4" />
+                  Integrity Ledger
+                </span>
+                <span className="text-[10px] font-bold uppercase text-emerald-300">SHA-256</span>
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setShowMap(!showMap)}
                 className={`w-full px-3 py-2.5 rounded-xl text-xs font-semibold transition-all flex items-center justify-between ${
                   showMap
@@ -459,9 +476,23 @@ export default function AdminPortal({
               </span>
             )}
           </button>
+          <button
+            type="button"
+            onClick={() => setAdminTab('ledger')}
+            className={`px-4 py-2.5 rounded-xl text-xs font-bold transition-all flex items-center gap-2 ${
+              adminTab === 'ledger'
+                ? 'bg-[#0F2D52] dark:bg-sky-600 text-white shadow-sm'
+                : 'bg-white dark:bg-slate-800 text-slate-600 dark:text-slate-300 border border-slate-200 dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-700'
+            }`}
+          >
+            <Link2 className="w-4 h-4" />
+            Integrity Ledger
+          </button>
         </div>
 
-        {adminTab === 'notifications' ? (
+        {adminTab === 'ledger' ? (
+        <AdminLedgerTab isMobile={isMobile} />
+      ) : adminTab === 'notifications' ? (
         <AdminNotificationsTab
           officeNotifications={officeNotifications}
           unreadNotificationsCount={unreadNotificationsCount}

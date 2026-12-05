@@ -223,6 +223,23 @@ export function createPostgresDb(connectionString) {
         data_base64 TEXT NOT NULL,
         created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
       );
+
+      CREATE TABLE IF NOT EXISTS blockchain_ledger (
+        id TEXT PRIMARY KEY,
+        shard_id TEXT NOT NULL,
+        block_index INTEGER NOT NULL,
+        timestamp TEXT NOT NULL,
+        complaint_id TEXT NOT NULL,
+        event_type TEXT NOT NULL,
+        actor_role TEXT NOT NULL,
+        payload_snapshot TEXT NOT NULL,
+        payload_hash TEXT NOT NULL,
+        previous_hash TEXT NOT NULL,
+        block_hash TEXT NOT NULL,
+        UNIQUE (shard_id, block_index)
+      );
+      CREATE INDEX IF NOT EXISTS idx_ledger_complaint_id ON blockchain_ledger(complaint_id);
+      CREATE INDEX IF NOT EXISTS idx_ledger_shard_id ON blockchain_ledger(shard_id, block_index);
     `);
 
     for (const org of seedOrganizations) {
@@ -1214,6 +1231,85 @@ export function createPostgresDb(connectionString) {
       const res = await pool.query('SELECT content_type, data_base64 FROM media_files WHERE filename = $1', [filename]);
       if (!res.rows[0]) return null;
       return { contentType: res.rows[0].content_type, dataBase64: res.rows[0].data_base64 };
+    },
+
+    async getLatestLedgerBlock(shardId) {
+      await ready;
+      const res = await pool.query(
+        'SELECT * FROM blockchain_ledger WHERE shard_id = $1 ORDER BY block_index DESC LIMIT 1',
+        [shardId]
+      );
+      const r = res.rows[0];
+      if (!r) return null;
+      return {
+        id: r.id,
+        shardId: r.shard_id,
+        blockIndex: Number(r.block_index),
+        timestamp: r.timestamp,
+        complaintId: r.complaint_id,
+        eventType: r.event_type,
+        actorRole: r.actor_role,
+        payloadSnapshot: r.payload_snapshot,
+        payloadHash: r.payload_hash,
+        previousHash: r.previous_hash,
+        blockHash: r.block_hash
+      };
+    },
+
+    async insertLedgerBlock(block) {
+      await ready;
+      await pool.query(
+        `INSERT INTO blockchain_ledger
+         (id, shard_id, block_index, timestamp, complaint_id, event_type, actor_role, payload_snapshot, payload_hash, previous_hash, block_hash)
+         VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11)`,
+        [
+          block.id,
+          block.shardId,
+          block.blockIndex,
+          block.timestamp,
+          block.complaintId,
+          block.eventType,
+          block.actorRole,
+          block.payloadSnapshot,
+          block.payloadHash,
+          block.previousHash,
+          block.blockHash
+        ]
+      );
+      return block;
+    },
+
+    async getLedgerBlocks({ shardId, complaintId, limit = 100, offset = 0, order = 'ASC' } = {}) {
+      await ready;
+      const where = [];
+      const params = [];
+      if (shardId) {
+        params.push(shardId);
+        where.push(`shard_id = $${params.length}`);
+      }
+      if (complaintId) {
+        params.push(complaintId);
+        where.push(`complaint_id = $${params.length}`);
+      }
+      const dir = String(order).toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+      const lim = Math.min(Math.max(1, Number(limit) || 100), 10000);
+      const off = Math.max(0, Number(offset) || 0);
+      params.push(lim, off);
+      const sql = `SELECT * FROM blockchain_ledger ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY shard_id ASC, block_index ${dir} LIMIT $${params.length - 1} OFFSET $${params.length}`;
+      const res = await pool.query(sql, params);
+      return res.rows.map(r => ({
+        id: r.id,
+        shardId: r.shard_id,
+        blockIndex: Number(r.block_index),
+        timestamp: r.timestamp,
+        complaintId: r.complaint_id,
+        eventType: r.event_type,
+        actorRole: r.actor_role,
+        payloadSnapshot: r.payload_snapshot,
+        payloadHash: r.payload_hash,
+        previousHash: r.previous_hash,
+        blockHash: r.block_hash
+      }));
     },
 
     async close() {

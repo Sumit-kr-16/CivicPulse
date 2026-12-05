@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import sharp from 'sharp';
 
 /**
@@ -67,9 +68,11 @@ export async function processEvidenceImage(
 
   if (format === 'jpeg' || format === 'jpg') {
     const buffer = await pipeline.jpeg({ quality, mozjpeg: true }).toBuffer();
-    return { buffer, ext: 'jpg', contentType: 'image/jpeg', redactedCount: overlays.length };
+    const mediaHash = crypto.createHash('sha256').update(buffer).digest('hex');
+    return { buffer, ext: 'jpg', contentType: 'image/jpeg', redactedCount: overlays.length, mediaHash };
   }
 
   const buffer = await pipeline.webp({ quality }).toBuffer();
-  return { buffer, ext: 'webp', contentType: 'image/webp', redactedCount: overlays.length };
+  const mediaHash = crypto.createHash('sha256').update(buffer).digest('hex');
+  return { buffer, ext: 'webp', contentType: 'image/webp', redactedCount: overlays.length, mediaHash };
 }

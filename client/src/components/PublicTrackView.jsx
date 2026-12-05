@@ -1,12 +1,14 @@
 import React, { useEffect, useState } from 'react';
-import { ShieldCheck, MapPin, Clock, CheckCircle2, ArrowLeft } from 'lucide-react';
+import { ShieldCheck, MapPin, Clock, CheckCircle2, ArrowLeft, Link2 } from 'lucide-react';
 import { api } from '../utils/api';
 import { getStatusBadge, getSeverityBadge } from '../data/civicIssues';
+import BlockchainProofModal from './BlockchainProofModal';
 
 export default function PublicTrackView({ ticketId, onBack }) {
   const [ticket, setTicket] = useState(null);
   const [error, setError] = useState(null);
   const [loading, setLoading] = useState(true);
+  const [showProofModal, setShowProofModal] = useState(false);
 
   useEffect(() => {
     api.getPublicTrack(ticketId)
@@ -45,7 +47,15 @@ export default function PublicTrackView({ ticketId, onBack }) {
           <div className="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="font-mono text-sm font-bold px-2.5 py-1 rounded bg-slate-100">{ticket.id}</span>
-              <div className="flex items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
+                <button
+                  type="button"
+                  onClick={() => setShowProofModal(true)}
+                  className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold bg-[#0F2D52] hover:bg-[#1a4070] text-white transition-colors"
+                >
+                  <Link2 className="w-3.5 h-3.5 text-sky-300" />
+                  View Blockchain Proof
+                </button>
                 <span className={`px-2.5 py-0.5 rounded-full text-xs font-bold border ${getSeverityBadge(ticket.severity).bg}`}>
                   {ticket.severity}
                 </span>
@@ -105,6 +115,10 @@ export default function PublicTrackView({ ticketId, onBack }) {
           </div>
         )}
       </main>
+
+      {showProofModal && (
+        <BlockchainProofModal ticketId={ticketId} onClose={() => setShowProofModal(false)} />
+      )}
     </div>
   );
 }

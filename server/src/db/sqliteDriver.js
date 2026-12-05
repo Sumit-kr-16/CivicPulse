@@ -206,6 +206,23 @@ export function createSqliteDb() {
       data_base64 TEXT NOT NULL,
       created_at TEXT NOT NULL
     );
+
+    CREATE TABLE IF NOT EXISTS blockchain_ledger (
+      id TEXT PRIMARY KEY,
+      shard_id TEXT NOT NULL,
+      block_index INTEGER NOT NULL,
+      timestamp TEXT NOT NULL,
+      complaint_id TEXT NOT NULL,
+      event_type TEXT NOT NULL,
+      actor_role TEXT NOT NULL,
+      payload_snapshot TEXT NOT NULL,
+      payload_hash TEXT NOT NULL,
+      previous_hash TEXT NOT NULL,
+      block_hash TEXT NOT NULL,
+      UNIQUE (shard_id, block_index)
+    );
+    CREATE INDEX IF NOT EXISTS idx_ledger_complaint_id ON blockchain_ledger(complaint_id);
+    CREATE INDEX IF NOT EXISTS idx_ledger_shard_id ON blockchain_ledger(shard_id, block_index);
   `);
 
   for (const org of seedOrganizations) {
@@ -974,6 +991,81 @@ export function createSqliteDb() {
       const row = sqlite.prepare('SELECT content_type, data_base64 FROM media_files WHERE filename = ?').get(filename);
       if (!row) return null;
       return { contentType: row.content_type, dataBase64: row.data_base64 };
+    },
+
+    async getLatestLedgerBlock(shardId) {
+      const r = sqlite
+        .prepare('SELECT * FROM blockchain_ledger WHERE shard_id = ? ORDER BY block_index DESC LIMIT 1')
+        .get(shardId);
+      if (!r) return null;
+      return {
+        id: r.id,
+        shardId: r.shard_id,
+        blockIndex: Number(r.block_index),
+        timestamp: r.timestamp,
+        complaintId: r.complaint_id,
+        eventType: r.event_type,
+        actorRole: r.actor_role,
+        payloadSnapshot: r.payload_snapshot,
+        payloadHash: r.payload_hash,
+        previousHash: r.previous_hash,
+        blockHash: r.block_hash
+      };
+    },
+
+    async insertLedgerBlock(block) {
+      sqlite
+        .prepare(
+          `INSERT INTO blockchain_ledger
+           (id, shard_id, block_index, timestamp, complaint_id, event_type, actor_role, payload_snapshot, payload_hash, previous_hash, block_hash)
+           VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+        )
+        .run(
+          block.id,
+          block.shardId,
+          block.blockIndex,
+          block.timestamp,
+          block.complaintId,
+          block.eventType,
+          block.actorRole,
+          block.payloadSnapshot,
+          block.payloadHash,
+          block.previousHash,
+          block.blockHash
+        );
+      return block;
+    },
+
+    async getLedgerBlocks({ shardId, complaintId, limit = 100, offset = 0, order = 'ASC' } = {}) {
+      const where = [];
+      const params = [];
+      if (shardId) {
+        where.push('shard_id = ?');
+        params.push(shardId);
+      }
+      if (complaintId) {
+        where.push('complaint_id = ?');
+        params.push(complaintId);
+      }
+      const dir = String(order).toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+      const lim = Math.min(Math.max(1, Number(limit) || 100), 10000);
+      const off = Math.max(0, Number(offset) || 0);
+      params.push(lim, off);
+      const sql = `SELECT * FROM blockchain_ledger ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY shard_id ASC, block_index ${dir} LIMIT ? OFFSET ?`;
+      const rows = sqlite.prepare(sql).all(...params);
+      return rows.map(r => ({
+        id: r.id,
+        shardId: r.shard_id,
+        blockIndex: Number(r.block_index),
+        timestamp: r.timestamp,
+        complaintId: r.complaint_id,
+        eventType: r.event_type,
+        actorRole: r.actor_role,
+        payloadSnapshot: r.payload_snapshot,
+        payloadHash: r.payload_hash,
+        previousHash: r.previous_hash,
+        blockHash: r.block_hash
+      }));
     },
 
     async close() {
