@@ -11,7 +11,13 @@ export function createPostgresDb(connectionString) {
     ssl: { rejectUnauthorized: false },
     max: Math.max(5, Number(process.env.PG_POOL_MAX) || 20),
     idleTimeoutMillis: 30000,
-    connectionTimeoutMillis: 8000
+    connectionTimeoutMillis: 8000,
+    keepAlive: true,
+    keepAliveInitialDelayMillis: 10000
+  });
+
+  pool.on('error', err => {
+    console.warn('[POSTGRES POOL IDLE ERROR]', err?.message || err);
   });
 
   async function init() {
