@@ -360,6 +360,16 @@ export default function AdminPortal({
                   {analytics.avgResolutionHours != null ? `${analytics.avgResolutionHours}h` : 'N/A'}
                 </strong>
               </span>
+              {analytics.repeatHotspots?.length > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-red-50 dark:bg-red-950/50 text-red-700 dark:text-red-300 border border-red-200 dark:border-red-800 font-semibold">
+                  H3 Repeat Hotspots: <strong>{analytics.repeatHotspots.length}</strong>
+                </span>
+              )}
+              {analytics.workerScorecard?.length > 0 && (
+                <span className="px-2 py-0.5 rounded-full bg-emerald-50 dark:bg-emerald-950/50 text-emerald-700 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800 font-semibold">
+                  Active Crews: <strong>{analytics.workerScorecard.length}</strong>
+                </span>
+              )}
               {analytics.byCategory?.slice(0, 3).map(cat => (
                 <span key={cat.name} className="px-2 py-0.5 rounded-full bg-slate-100 dark:bg-slate-700 font-medium">
                   {cat.name}: <strong>{cat.total}</strong>

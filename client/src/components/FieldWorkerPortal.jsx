@@ -28,6 +28,8 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
   const [workNotes, setWorkNotes] = useState('');
   const [submitting, setSubmitting] = useState(false);
   const [actionError, setActionError] = useState(null);
+  const [aiRepairChecking, setAiRepairChecking] = useState(false);
+  const [aiRepairResult, setAiRepairResult] = useState(null);
 
   useEffect(() => {
     if ('geolocation' in navigator) {
@@ -92,7 +94,11 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
     }
 
     try {
-      const uploaded = await api.uploadImage(afterImage, `after-${resolvingTicket.id}-${Date.now()}.jpg`);
+      const uploaded = await api.uploadImage(afterImage, `after-${resolvingTicket.id}-${Date.now()}.jpg`, {
+        isAfterProof: true,
+        issueTitle: resolvingTicket.issueTitle,
+        category: resolvingTicket.category
+      });
       await api.submitWorkerResolution(resolvingTicket.id, {
         afterImageUrl: uploaded.url,
         afterLocation,
@@ -294,6 +300,25 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
                 </div>
               )}
 
+              {aiRepairChecking && (
+                <div className="p-2.5 rounded-xl bg-indigo-50 dark:bg-indigo-950/40 border border-indigo-200 dark:border-indigo-800 text-[11px] text-indigo-700 dark:text-indigo-300">
+                  AI is verifying the After-repair photo...
+                </div>
+              )}
+
+              {!aiRepairChecking && aiRepairResult && aiRepairResult.isRepaired === false && (
+                <div className="p-2.5 rounded-xl bg-red-50 dark:bg-red-950/40 border border-red-300 dark:border-red-800 text-[11px] text-red-700 dark:text-red-300 space-y-1">
+                  <p className="font-bold">AI Repair Check Failed</p>
+                  <p>{aiRepairResult.rejectionReason || 'Issue still appears unfixed in the photo. Please retake.'}</p>
+                </div>
+              )}
+
+              {!aiRepairChecking && aiRepairResult && aiRepairResult.isRepaired !== false && (
+                <div className="p-2.5 rounded-xl bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-300 dark:border-emerald-800 text-[11px] text-emerald-800 dark:text-emerald-300">
+                  <strong>AI Verified Repair:</strong> {aiRepairResult.whatIsInPhoto || 'Site appears repaired and clean.'}
+                </div>
+              )}
+
               <div>
                 <label className="block font-semibold text-slate-600 dark:text-slate-300 mb-1">Work Notes *</label>
                 <textarea
@@ -308,7 +333,7 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
 
               <button
                 type="submit"
-                disabled={submitting || !afterImage}
+                disabled={submitting || aiRepairChecking || !afterImage || aiRepairResult?.isRepaired === false}
                 className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-bold rounded-xl flex items-center justify-center gap-1.5"
               >
                 <CheckCircle2 className="w-4 h-4" />
@@ -322,10 +347,26 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
       {showLiveCamera && (
         <GeotagCamera
           liveOnly={true}
-          onCapture={data => {
+          onCapture={async data => {
             setAfterImage(data.imageUrl);
             setAfterLocation({ latitude: data.latitude, longitude: data.longitude });
             setShowLiveCamera(false);
+            setAiRepairResult(null);
+            if (navigator.onLine && resolvingTicket) {
+              setAiRepairChecking(true);
+              try {
+                const res = await api.verifyRepairPhoto(
+                  data.imageUrl,
+                  resolvingTicket.issueTitle,
+                  resolvingTicket.category
+                );
+                setAiRepairResult(res);
+              } catch {
+                // Non-blocking fallback
+              } finally {
+                setAiRepairChecking(false);
+              }
+            }
           }}
           onClose={() => setShowLiveCamera(false)}
           initialWard={resolvingTicket?.ward || 'Field Site'}

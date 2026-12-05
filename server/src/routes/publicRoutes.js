@@ -8,7 +8,7 @@ import { cacheMiddleware } from '../middleware/systemDesign.js';
 import { REGIONAL_SHARDS, REGION_PRESETS, findNearestOffice, loadGovernmentOffices } from '../services/shardingService.js';
 import { processEvidenceImage } from '../services/imageProcessor.js';
 import { uploadBuffer } from '../services/storageService.js';
-import { analyzeCivicEvidence, translateBatch } from '../services/aiTriageService.js';
+import { analyzeCivicEvidence, verifyRepairPhoto, translateBatch } from '../services/aiTriageService.js';
 import { authenticateToken } from '../middleware/auth.js';
 
 const router = Router();
@@ -124,12 +124,20 @@ router.post('/upload', async (req, res) => {
         return res.status(400).json({ error: 'Image exceeds 10 MB size limit' });
       }
 
-      const triage = await analyzeCivicEvidence({
-        imageBuffer: rawBuffer,
-        mimeType: `image/${matches[1].split('/')[1]}`,
-        issueTitle: req.body.issueTitle || '',
-        category: req.body.category || ''
-      });
+      const isAfterProof = req.body.isAfterProof === true || req.body.isAfterProof === 'true';
+      const triage = isAfterProof
+        ? await verifyRepairPhoto({
+            imageBuffer: rawBuffer,
+            mimeType: `image/${matches[1].split('/')[1]}`,
+            issueTitle: req.body.issueTitle || '',
+            category: req.body.category || ''
+          })
+        : await analyzeCivicEvidence({
+            imageBuffer: rawBuffer,
+            mimeType: `image/${matches[1].split('/')[1]}`,
+            issueTitle: req.body.issueTitle || '',
+            category: req.body.category || ''
+          });
       if (triage.isValidCivicPhoto === false || triage.matchesReportedIssue === false) {
         return res.status(400).json({ error: triage.rejectionReason || 'Uploaded image failed civic evidence check.' });
       }
@@ -162,12 +170,20 @@ router.post('/upload', async (req, res) => {
     if (err) return res.status(400).json({ error: err.message });
     if (!req.file) return res.status(400).json({ error: 'No image file uploaded' });
     try {
-      const triage = await analyzeCivicEvidence({
-        imageBuffer: req.file.buffer,
-        mimeType: req.file.mimetype,
-        issueTitle: req.body?.issueTitle || '',
-        category: req.body?.category || ''
-      });
+      const isAfterProof = req.body?.isAfterProof === true || req.body?.isAfterProof === 'true';
+      const triage = isAfterProof
+        ? await verifyRepairPhoto({
+            imageBuffer: req.file.buffer,
+            mimeType: req.file.mimetype,
+            issueTitle: req.body?.issueTitle || '',
+            category: req.body?.category || ''
+          })
+        : await analyzeCivicEvidence({
+            imageBuffer: req.file.buffer,
+            mimeType: req.file.mimetype,
+            issueTitle: req.body?.issueTitle || '',
+            category: req.body?.category || ''
+          });
       if (triage.isValidCivicPhoto === false || triage.matchesReportedIssue === false) {
         return res.status(400).json({ error: triage.rejectionReason || 'Uploaded image failed civic evidence check.' });
       }
@@ -218,6 +234,58 @@ router.post('/ai/detect', authenticateToken, aiQuotaMiddleware, async (req, res)
     description
   });
   return res.json(triage);
+});
+
+router.post('/ai/verify-repair', authenticateToken, aiQuotaMiddleware, async (req, res) => {
+  const { base64Image, issueTitle = '', category = '' } = req.body || {};
+  if (!base64Image || typeof base64Image !== 'string') {
+    return res.status(400).json({ error: 'base64Image is required' });
+  }
+  const matches = base64Image.match(/^data:(image\/(?:jpeg|jpg|png|webp));base64,(.+)$/i);
+  if (!matches) {
+    return res.status(400).json({ error: 'Invalid base64 image format (JPEG, PNG, or WebP required)' });
+  }
+  const rawBuffer = Buffer.from(matches[2], 'base64');
+  if (rawBuffer.length > 10 * 1024 * 1024) {
+    return res.status(400).json({ error: 'Image exceeds 10 MB size limit' });
+  }
+  const result = await verifyRepairPhoto({
+    imageBuffer: rawBuffer,
+    mimeType: `image/${matches[1].split('/')[1]}`,
+    issueTitle,
+    category
+  });
+  return res.json(result);
+});
+
+router.get('/public/scorecard', cacheMiddleware(30), async (req, res) => {
+  const { shardId } = req.query;
+  const complaints = await db.getComplaints({ shardId, limit: 1000 });
+  const total = complaints.length;
+  const resolved = complaints.filter(c => c.status === 'Resolved').length;
+  const wardMap = new Map();
+  const catMap = new Map();
+  for (const c of complaints) {
+    const ward = c.ward || 'Central Zone';
+    const w = wardMap.get(ward) || { name: ward, total: 0, resolved: 0 };
+    w.total += 1;
+    if (c.status === 'Resolved') w.resolved += 1;
+    wardMap.set(ward, w);
+
+    const cat = c.category || 'General Municipal';
+    const ct = catMap.get(cat) || { name: cat, total: 0, resolved: 0 };
+    ct.total += 1;
+    if (c.status === 'Resolved') ct.resolved += 1;
+    catMap.set(cat, ct);
+  }
+  res.json({
+    total,
+    resolved,
+    resolutionRatePct: total > 0 ? Math.round((resolved / total) * 100) : 0,
+    topWards: Array.from(wardMap.values()).sort((a, b) => b.total - a.total).slice(0, 8),
+    topCategories: Array.from(catMap.values()).sort((a, b) => b.total - a.total).slice(0, 8),
+    generatedAt: new Date().toISOString()
+  });
 });
 
 router.get('/stats', cacheMiddleware(15), async (req, res) => {

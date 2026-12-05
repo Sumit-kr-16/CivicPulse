@@ -279,6 +279,149 @@ export async function analyzeCivicEvidence({
   };
 }
 
+/**
+ * Verify a Field Worker's "After" repair photo using YOLO11s + Gemini Vision.
+ * Checks that the photo is a genuine outdoor/site photo AND that the reported civic issue
+ * is actually resolved/absent (not fake or still unfixed).
+ */
+export async function verifyRepairPhoto({
+  imageBuffer = null,
+  mimeType = 'image/webp',
+  issueTitle = '',
+  category = ''
+}) {
+  if (!imageBuffer) {
+    return {
+      engine: 'local-heuristic',
+      model: 'sharp-stats-v1',
+      isValidCivicPhoto: false,
+      isRepaired: false,
+      rejectionReason: 'After-repair image is required.',
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  const canUseGemini = Boolean(GEMINI_API_KEY) && process.env.NODE_ENV !== 'test';
+
+  const runGeminiRepairCheck = async () => {
+    let geminiBuffer = imageBuffer;
+    let geminiMime = mimeType;
+    try {
+      geminiBuffer = await sharp(imageBuffer)
+        .rotate()
+        .resize(800, 800, { fit: 'inside', withoutEnlargement: true })
+        .jpeg({ quality: 80 })
+        .toBuffer();
+      geminiMime = 'image/jpeg';
+    } catch {
+      // keep original
+    }
+
+    const prompt =
+      `You are a municipal field-repair verification AI inspecting an "AFTER REPAIR" photo.\n` +
+      `Original Reported Issue: "${issueTitle || 'Civic issue'}" (${category || 'General Municipal'})\n` +
+      `Return ONLY valid JSON with these exact keys:\n` +
+      `- isRealSitePhoto (boolean: false if anime, cartoon, illustration, meme, screenshot, photo of a screen, selfie, or unrelated indoor scene)\n` +
+      `- isIssueFixed (boolean: true if the site appears repaired, cleaned, or free of the reported defect; false if the reported defect is still clearly unfixed)\n` +
+      `- whatIsInPhoto (string: concise 1-sentence description of what is visible)\n` +
+      `- rejectionReason (string or null: clear reason if isRealSitePhoto is false or isIssueFixed is false)\n` +
+      `- confidence (number 0..1)\n` +
+      `- redactionBoxes (array of [ymin, xmin, ymax, xmax] normalized 0..1000 for faces or license plates)`;
+
+    const modelsToTry = Array.from(new Set([GEMINI_MODEL, 'gemini-flash-latest']));
+    for (const modelName of modelsToTry) {
+      const endpoint = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(
+        modelName
+      )}:generateContent?key=${encodeURIComponent(GEMINI_API_KEY)}`;
+      const res = await fetch(endpoint, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        signal: AbortSignal.timeout(20000),
+        body: JSON.stringify({
+          contents: [
+            {
+              parts: [
+                { text: prompt },
+                { inlineData: { mimeType: geminiMime, data: geminiBuffer.toString('base64') } }
+              ]
+            }
+          ],
+          generationConfig: { responseMimeType: 'application/json', temperature: 0.1 }
+        })
+      });
+      if (res.ok) {
+        const payload = await res.json();
+        return JSON.parse(payload?.candidates?.[0]?.content?.parts?.[0]?.text || '{}');
+      }
+      if (![404, 429, 500, 503].includes(res.status)) break;
+    }
+    return null;
+  };
+
+  const [yoloRes, geminiRes] = await Promise.all([
+    detectWithYolo(imageBuffer),
+    canUseGemini ? runGeminiRepairCheck().catch(() => null) : Promise.resolve(null)
+  ]);
+
+  const yoloChecked = Boolean(yoloRes);
+  const yoloDetections = Array.isArray(yoloRes?.detections) ? yoloRes.detections : [];
+  const topYolo = yoloDetections.length > 0 ? yoloDetections[0] : null;
+
+  if (geminiRes) {
+    const isReal = geminiRes.isRealSitePhoto !== false;
+    const isFixed = geminiRes.isIssueFixed !== false;
+    const ok = isReal && isFixed;
+    return {
+      engine: yoloChecked ? 'yolo11s+gemini-vision' : 'gemini-vision',
+      model: yoloChecked ? `civic_10cls_best.pt + ${GEMINI_MODEL}` : GEMINI_MODEL,
+      isValidCivicPhoto: ok,
+      isRepaired: ok,
+      whatIsInPhoto: geminiRes.whatIsInPhoto || null,
+      rejectionReason: ok
+        ? null
+        : geminiRes.rejectionReason ||
+          (!isReal
+            ? 'After-photo does not appear to be a real-world site photograph.'
+            : `AI still detects the original issue ("${issueTitle}") in the After-photo.`),
+      confidence: typeof geminiRes.confidence === 'number' ? geminiRes.confidence : null,
+      redactionBoxes: Array.isArray(geminiRes.redactionBoxes) ? geminiRes.redactionBoxes : [],
+      yoloChecked,
+      detections: yoloDetections,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // Fallback when Gemini is unavailable: flag if YOLO11s still sees a high-confidence defect
+  if (topYolo && topYolo.confidence >= 0.65) {
+    return {
+      engine: 'yolo11s-civic-10cls',
+      model: 'civic_merged_best.pt',
+      isValidCivicPhoto: false,
+      isRepaired: false,
+      whatIsInPhoto: topYolo.className,
+      rejectionReason: `YOLO11s still detects "${topYolo.className}" (${Math.round(topYolo.confidence * 100)}%) in the After-photo.`,
+      confidence: topYolo.confidence,
+      redactionBoxes: [],
+      yoloChecked: true,
+      detections: yoloDetections,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  return {
+    engine: 'local-heuristic',
+    model: 'sharp-stats-v1',
+    isValidCivicPhoto: true,
+    isRepaired: true,
+    whatIsInPhoto: null,
+    rejectionReason: null,
+    redactionBoxes: [],
+    yoloChecked,
+    detections: yoloDetections,
+    analyzedAt: new Date().toISOString()
+  };
+}
+
 const MULTILINGUAL_GLOSSARY = [
   ['गड्ढा', 'pothole'],
   ['सड़क', 'road'],

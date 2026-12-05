@@ -227,12 +227,18 @@ export const api = {
     return await res.json();
   },
 
-  async uploadImage(base64Image, filename) {
+  async uploadImage(base64Image, filename, options = {}) {
     const res = await fetch(`${API_BASE}/upload`, {
       method: 'POST',
       credentials: 'include',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ base64Image, filename })
+      body: JSON.stringify({
+        base64Image,
+        filename,
+        isAfterProof: Boolean(options.isAfterProof),
+        issueTitle: options.issueTitle || '',
+        category: options.category || ''
+      })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'Upload failed');
@@ -247,6 +253,17 @@ export const api = {
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'AI detection failed');
+    return data;
+  },
+
+  async verifyRepairPhoto(base64Image, issueTitle = '', category = '') {
+    const res = await authFetch(`${API_BASE}/ai/verify-repair`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ base64Image, issueTitle, category })
+    });
+    const data = await res.json();
+    if (!res.ok) throw new Error(data.error || 'AI repair verification failed');
     return data;
   },
 

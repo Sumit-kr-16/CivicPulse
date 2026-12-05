@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { latLngToCell } from 'h3-js';
 import { db } from '../db/index.js';
 import { requireAdmin } from '../middleware/auth.js';
 import { getSystemMetricsSnapshot, cacheMiddleware } from '../middleware/systemDesign.js';
@@ -88,6 +89,8 @@ router.get('/analytics', requireAdmin, cacheMiddleware(20), async (req, res) => 
   const catMap = new Map();
   const wardMap = new Map();
   const sevMap = { Low: 0, Medium: 0, High: 0, 'Critical Crisis': 0 };
+  const hotspotMap = new Map();
+  const workerMap = new Map();
 
   for (const c of complaints) {
     const cat = c.category || 'General Municipal';
@@ -101,7 +104,55 @@ router.get('/analytics', requireAdmin, cacheMiddleware(20), async (req, res) => 
 
     const sev = c.severity || 'Medium';
     sevMap[sev] = (sevMap[sev] || 0) + 1;
+
+    const lat = Number(c.latitude);
+    const lng = Number(c.longitude);
+    if (Number.isFinite(lat) && Number.isFinite(lng) && (lat !== 0 || lng !== 0)) {
+      try {
+        const h3Cell = latLngToCell(lat, lng, 9);
+        const hKey = `${h3Cell}::${cat}`;
+        const curH = hotspotMap.get(hKey) || {
+          h3Cell,
+          category: cat,
+          ward: c.ward || '',
+          city: c.city || '',
+          count: 0
+        };
+        curH.count += 1;
+        hotspotMap.set(hKey, curH);
+      } catch {
+        // ignore invalid coords
+      }
+    }
+
+    if (c.assignedWorkerId || c.assignedWorkerName) {
+      const wKey = c.assignedWorkerId || c.assignedWorkerName;
+      const curW = workerMap.get(wKey) || {
+        workerId: c.assignedWorkerId || wKey,
+        workerName: c.assignedWorkerName || 'Field Engineer',
+        assigned: 0,
+        resolved: 0,
+        slaBreached: 0
+      };
+      curW.assigned += 1;
+      if (c.status === 'Resolved') curW.resolved += 1;
+      if (Number(c.escalationLevel || 0) > 0) curW.slaBreached += 1;
+      workerMap.set(wKey, curW);
+    }
   }
+
+  const repeatHotspots = Array.from(hotspotMap.values())
+    .filter(h => h.count >= 2)
+    .map(h => ({ ...h, needsPermanentFix: h.count >= 3 }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, 10);
+
+  const workerScorecard = Array.from(workerMap.values())
+    .map(w => ({
+      ...w,
+      resolutionRatePct: w.assigned > 0 ? Math.round((w.resolved / w.assigned) * 100) : 0
+    }))
+    .sort((a, b) => b.assigned - a.assigned);
 
   res.json({
     total,
@@ -118,7 +169,9 @@ router.get('/analytics', requireAdmin, cacheMiddleware(20), async (req, res) => 
       .map(([name, count]) => ({ name, total: count }))
       .sort((a, b) => b.total - a.total)
       .slice(0, 8),
-    bySeverity: sevMap
+    bySeverity: sevMap,
+    repeatHotspots,
+    workerScorecard
   });
 });
 
