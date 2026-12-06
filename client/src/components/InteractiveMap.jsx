@@ -232,23 +232,31 @@ export default function InteractiveMap({
         iconAnchor: [16, 30]
       });
 
+      const escapeHtml = val =>
+        String(val ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;')
+          .replace(/'/g, '&#39;');
+
       const popupBg = isDark ? '#0f172a' : '#ffffff';
       const popupText = isDark ? '#f8fafc' : '#0f172a';
       const popupMuted = isDark ? '#94a3b8' : '#64748b';
 
       const officeLine = item.routedOffice
-        ? `<div style="font-size:10px; color:#0284c7; margin-top:4px; font-weight:600;">Office: ${item.routedOffice.name} (${item.routedOffice.distanceMeters ?? Math.round((item.routedOffice.distanceKm || 0) * 1000)}m)</div>`
+        ? `<div style="font-size:10px; color:#0284c7; margin-top:4px; font-weight:600;">Office: ${escapeHtml(item.routedOffice.name)} (${item.routedOffice.distanceMeters ?? Math.round((item.routedOffice.distanceKm || 0) * 1000)}m)</div>`
         : '';
 
       const popupContent = `
         <div style="font-family:'Plus Jakarta Sans',sans-serif; min-width:220px; padding:4px;">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:6px; margin-bottom:4px;">
-            <span style="font-size:10px; font-weight:800; padding:2px 6px; border-radius:999px; background:${color}22; color:${color}; border:1px solid ${color}55;">${zoneLabel}</span>
-            <span style="font-size:10px; font-weight:700; color:${popupMuted};">${item.id}</span>
+            <span style="font-size:10px; font-weight:800; padding:2px 6px; border-radius:999px; background:${color}22; color:${color}; border:1px solid ${color}55;">${escapeHtml(zoneLabel)}</span>
+            <span style="font-size:10px; font-weight:700; color:${popupMuted};">${escapeHtml(item.id)}</span>
           </div>
-          <div style="font-size:13px; font-weight:700; color:${popupText}; margin-bottom:4px;">${item.issueTitle}</div>
+          <div style="font-size:13px; font-weight:700; color:${popupText}; margin-bottom:4px;">${escapeHtml(item.issueTitle)}</div>
           <div style="display:flex; align-items:center; gap:6px; margin-bottom:4px;">
-            <span style="font-size:11px; font-weight:600; color:${color};">Status: ${item.status}</span>
+            <span style="font-size:11px; font-weight:600; color:${color};">Status: ${escapeHtml(item.status)}</span>
             <span style="font-size:11px; color:${popupMuted};">• Impact Radius: ${radius}m</span>
           </div>
           <div style="font-size:11px; color:${popupMuted}; font-family:monospace;">GPS: ${item.latitude.toFixed(5)}°N, ${item.longitude.toFixed(5)}°E</div>

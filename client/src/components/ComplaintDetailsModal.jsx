@@ -21,7 +21,7 @@ import BlockchainProofModal from './BlockchainProofModal';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
 
-export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpdated, darkMode = false }) {
+export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpdated, darkMode = false, isMobile = false }) {
   const { user } = useAuth();
   const [activeTab, setActiveTab] = useState('overview'); // 'overview' | 'comparison' | 'map'
   const [sliderPosition, setSliderPosition] = useState(50); // For Before/After comparison
@@ -428,7 +428,7 @@ export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpda
                     src={complaint.imageUrl}
                     alt="Before Repair"
                     className="absolute inset-0 w-full h-full object-cover max-w-none"
-                    style={{ width: `${10000 / sliderPosition}%` }}
+                    style={{ width: `${10000 / Math.max(1, sliderPosition)}%` }}
                   />
                   <div className="absolute top-3 left-3 bg-red-600/90 text-white font-mono text-[11px] font-bold px-2.5 py-1 rounded backdrop-blur-md shadow">
                     BEFORE (REPORTED)
@@ -446,8 +446,8 @@ export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpda
 
                 <input
                   type="range"
-                  min="0"
-                  max="100"
+                  min="1"
+                  max="99"
                   value={sliderPosition}
                   onChange={e => setSliderPosition(Number(e.target.value))}
                   className="absolute inset-0 opacity-0 cursor-ew-resize w-full h-full"
@@ -490,7 +490,11 @@ export default function ComplaintDetailsModal({ complaint, onClose, onStatusUpda
         </div>
       </div>
       {showProofModal && (
-        <BlockchainProofModal ticketId={complaint.id} onClose={() => setShowProofModal(false)} />
+        <BlockchainProofModal
+          ticketId={complaint.id}
+          onClose={() => setShowProofModal(false)}
+          isMobile={isMobile || (typeof window !== 'undefined' && window.innerWidth < 640)}
+        />
       )}
     </div>
   );

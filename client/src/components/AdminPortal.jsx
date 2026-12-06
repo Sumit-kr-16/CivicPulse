@@ -102,8 +102,10 @@ export default function AdminPortal({
 
   const stats = useMemo(() => {
     const total = complaints.length;
-    const pending = complaints.filter(c => c.status === 'Pending').length;
-    const inProgress = complaints.filter(c => c.status === 'In Progress').length;
+    const pending = complaints.filter(c => ['Pending', 'Reopened'].includes(c.status)).length;
+    const inProgress = complaints.filter(c =>
+      ['Assigned', 'In Progress', 'Escalated', 'Pending Verification'].includes(c.status)
+    ).length;
     const resolved = complaints.filter(c => c.status === 'Resolved').length;
     const rate = total > 0 ? Math.round((resolved / total) * 100) : 0;
     return { total, pending, inProgress, resolved, rate };
@@ -137,15 +139,18 @@ export default function AdminPortal({
     setAdminActionError(null);
     try {
       let uploadUrl = null;
+      let resolutionMediaHash = null;
       if (resolutionImage) {
         const uploadRes = await api.uploadImage(
           resolutionImage,
           `resolved-${resolvingComplaint.id}-${Date.now()}.jpg`
         );
         uploadUrl = uploadRes.url;
+        resolutionMediaHash = uploadRes.mediaHash || null;
       }
       await api.resolveComplaint(resolvingComplaint.id, {
         resolvedImageUrl: uploadUrl,
+        resolutionMediaHash,
         notes: resolutionNotes || 'Site repair finalized, inspected, and verified.',
         latitude: resolutionGps.lat,
         longitude: resolutionGps.lng

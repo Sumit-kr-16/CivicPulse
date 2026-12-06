@@ -26,14 +26,15 @@ export default function GeotagCamera({
   const [facingMode, setFacingMode] = useState('environment'); // 'environment' or 'user'
   const [cameraError, setCameraError] = useState(null);
   const [cameraReady, setCameraReady] = useState(false);
+  const [cameraRetry, setCameraRetry] = useState(0);
 
   // GPS state
   const [gpsLoading, setGpsLoading] = useState(true);
   const [gpsData, setGpsData] = useState({
-    latitude: 19.07609,
-    longitude: 72.87742,
+    latitude: 12.978369,
+    longitude: 77.640836,
     accuracy: 3.5,
-    altitude: 24,
+    altitude: 920,
     heading: 142,
     address: 'Near Metro Pillar 124, 100 Feet Road',
     timestamp: new Date().toISOString()
@@ -152,7 +153,7 @@ export default function GeotagCamera({
         currentStream.getTracks().forEach(track => track.stop());
       }
     };
-  }, [facingMode]);
+  }, [facingMode, cameraRetry]);
 
   // Flip Camera
   const toggleCamera = () => {
@@ -393,14 +394,19 @@ export default function GeotagCamera({
                 />
               </label>
             ) : (
-              <button
-                type="button"
-                onClick={takeSnapshot}
-                className="flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium text-sm cursor-pointer shadow-lg transition-transform active:scale-95"
-              >
-                <Camera className="w-4 h-4" />
-                Capture Live Geotagged Proof
-              </button>
+              <div className="flex flex-col items-center gap-3">
+                <p className="text-xs text-slate-400 max-w-xs">
+                  Enable browser camera permissions in your address bar or site settings, then retry the live viewfinder.
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setCameraRetry(c => c + 1)}
+                  className="flex items-center gap-2 px-5 py-3 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-medium text-sm cursor-pointer shadow-lg transition-transform active:scale-95"
+                >
+                  <RefreshCw className="w-4 h-4" />
+                  Retry Live Camera
+                </button>
+              </div>
             )}
           </div>
         ) : (
@@ -433,7 +439,12 @@ export default function GeotagCamera({
               </div>
               <div className="px-2.5 py-1 bg-slate-900/80 backdrop-blur-md border border-slate-700/60 rounded-lg flex items-center gap-1.5">
                 <Compass className="w-3.5 h-3.5 text-sky-400" />
-                <span>{gpsData.heading}° SSE</span>
+                <span>
+                  {Math.round(Number(gpsData.heading) || 0)}°{' '}
+                  {['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'][
+                    Math.round((((Number(gpsData.heading) || 0) % 360) + 360) % 360 / 45) % 8
+                  ]}
+                </span>
               </div>
             </div>
 

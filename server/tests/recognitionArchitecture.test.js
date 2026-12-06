@@ -430,4 +430,38 @@ describe('CivicPulse Recognition Architecture & Backend Consistency Regression S
       db.getUserNotifications = origGetNotifs;
     }
   });
+
+  it('15. Backend RBAC blocks Field Worker from Admin endpoints and scopes complaint list', async () => {
+    const workerLogin = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'worker.west@civicpulse.gov', password: 'Worker@123' });
+    expect(workerLogin.status).toBe(200);
+    expect(workerLogin.body.user.role).toBe('field_worker');
+    const workerToken = workerLogin.body.token;
+
+    const analyticsRes = await request(app)
+      .get('/api/admin/analytics')
+      .set('Authorization', `Bearer ${workerToken}`);
+    expect(analyticsRes.status).toBe(403);
+
+    const assignRes = await request(app)
+      .post('/api/complaints/CP-2026-1001/assign')
+      .set('Authorization', `Bearer ${workerToken}`)
+      .send({ workerId: workerLogin.body.user.id });
+    expect(assignRes.status).toBe(403);
+
+    const statusRes = await request(app)
+      .patch('/api/complaints/CP-2026-1001/status')
+      .set('Authorization', `Bearer ${workerToken}`)
+      .send({ status: 'Resolved' });
+    expect(statusRes.status).toBe(403);
+
+    const listRes = await request(app)
+      .get('/api/complaints')
+      .set('Authorization', `Bearer ${workerToken}`);
+    expect(listRes.status).toBe(200);
+    for (const c of listRes.body) {
+      expect(c.assignedWorkerId).toBe(workerLogin.body.user.id);
+    }
+  });
 });

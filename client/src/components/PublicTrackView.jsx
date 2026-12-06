@@ -117,7 +117,11 @@ export default function PublicTrackView({ ticketId, onBack }) {
       </main>
 
       {showProofModal && (
-        <BlockchainProofModal ticketId={ticketId} onClose={() => setShowProofModal(false)} />
+        <BlockchainProofModal
+          ticketId={ticketId}
+          onClose={() => setShowProofModal(false)}
+          isMobile={typeof window !== 'undefined' && window.innerWidth < 640}
+        />
       )}
     </div>
   );

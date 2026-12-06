@@ -111,3 +111,8 @@ This repository is built and committed incrementally so every feature milestone 
 
 ## Step 24 — Automated E2E Test Suite & Complete Documentation
 - Added `vitest` + `supertest` E2E test suite (`server/tests/civicpulse.e2e.test.js`) running against an isolated temporary SQLite database, plus updated `README.md`, `CHANGELOG.md`, and `HOW_TO_RUN.txt`.
+
+## Step 25 — Hybrid Multi-Shard SHA-256 Blockchain Ledger & Public Verification
+- Added per-shard SHA-256 hash-linked `blockchain_ledger` (`blockchainService.js`) across both PostgreSQL and SQLite drivers, sealing complaint submission, assignment, field resolution, citizen verification/reopen, SLA escalation, and resolution media hashes.
+- Added public verification & explorer endpoints: `GET /api/public/verify-chain`, `GET /api/public/ledger`, and `GET /api/public/track/:id/proof`.
+- Added `BlockchainProofModal.jsx` (ticket-level cryptographic proof trail + downloadable JSON receipt) and `AdminLedgerTab.jsx` (multi-shard chain integrity monitor and block explorer in `AdminPortal.jsx`).

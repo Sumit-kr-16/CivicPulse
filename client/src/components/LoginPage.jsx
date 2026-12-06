@@ -127,8 +127,10 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
     setNewPassword('');
     setConfirmPassword('');
     if (tab === 'admin') {
-      setEmail('admin@civicpulse.gov');
-      setPassword('Admin@123');
+      if (authProviders.demoMode === true) {
+        setEmail('admin@civicpulse.gov');
+        setPassword('Admin@123');
+      }
     } else if (email === 'admin@civicpulse.gov') {
       setEmail('');
       setPassword('');
@@ -621,7 +623,9 @@ export default function LoginPage({ darkMode = false, setDarkMode }) {
               </button>
             </div>
 
-            <QuickDemoShortcuts handleDemo={handleDemo} loading={loading} />
+            {authProviders.demoMode === true && (
+              <QuickDemoShortcuts handleDemo={handleDemo} loading={loading} />
+            )}
 
             {(activeTab === 'login' || activeTab === 'register') && (
               <OAuthProviderButtons

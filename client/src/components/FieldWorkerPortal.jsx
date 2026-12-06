@@ -18,7 +18,7 @@ function haversineMeters(lat1, lon1, lat2, lon2) {
 
 const SEVERITY_WEIGHT = { 'Critical Crisis': 4, Critical: 4, High: 3, Medium: 2, Low: 1 };
 
-export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelectComplaint }) {
+export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelectComplaint, onOfflineQueued }) {
   const { user } = useAuth();
   const [workerGps, setWorkerGps] = useState(null);
   const [resolvingTicket, setResolvingTicket] = useState(null);
@@ -88,7 +88,10 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
         payload: { afterLocation, notes: notesVal }
       });
       setResolvingTicket(null);
+      setAiRepairResult(null);
+      setAiRepairChecking(false);
       setSubmitting(false);
+      if (onOfflineQueued) onOfflineQueued();
       if (onRefresh) onRefresh();
       return;
     }
@@ -120,6 +123,9 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
           payload: { afterLocation, notes: notesVal }
         });
         setResolvingTicket(null);
+        setAiRepairResult(null);
+        setAiRepairChecking(false);
+        if (onOfflineQueued) onOfflineQueued();
         if (onRefresh) onRefresh();
         return;
       }
@@ -231,6 +237,8 @@ export default function FieldWorkerPortal({ complaints = [], onRefresh, onSelect
                         setAfterLocation(null);
                         setWorkNotes('');
                         setActionError(null);
+                        setAiRepairResult(null);
+                        setAiRepairChecking(false);
                       }}
                       className="px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-bold inline-flex items-center gap-1.5"
                     >

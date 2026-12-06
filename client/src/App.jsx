@@ -24,7 +24,8 @@ import {
   Smartphone,
   CheckCircle2,
   LogOut,
-  FileText
+  FileText,
+  Wrench
 } from 'lucide-react';
 
 export default function App() {
@@ -167,10 +168,12 @@ export default function App() {
   }
 
   // Filter complaints for Map view:
-  // Citizen ONLY sees their reported issues on the map; Admin sees ALL complaints across city!
+  // Citizen sees only their reported issues; Field Worker sees assigned jobs; Admin sees ALL complaints across city!
   const mapComplaints = isAdmin
     ? complaints
-    : complaints.filter(c => c.userId === user?.id);
+    : isWorker
+      ? complaints.filter(c => c.assignedWorkerId === user?.id)
+      : complaints.filter(c => c.userId === user?.id);
 
   // 3. Render Dashboard View Content
   const renderContent = () => {
@@ -180,6 +183,7 @@ export default function App() {
           complaints={complaints}
           onRefresh={fetchComplaints}
           onSelectComplaint={setSelectedComplaint}
+          onOfflineQueued={refreshOfflineCount}
         />
       );
     }
@@ -204,12 +208,18 @@ export default function App() {
           <div className="bg-white dark:bg-slate-800 p-5 rounded-3xl border border-slate-200 dark:border-slate-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3 transition-colors">
             <div>
               <h2 className="text-xl font-bold text-slate-900 dark:text-white">
-                {isAdmin ? 'Citywide Civic Grievance GIS Map' : 'My Reported Issues Map'}
+                {isAdmin
+                  ? 'Citywide Civic Grievance GIS Map'
+                  : isWorker
+                    ? 'Assigned Field Jobs Map'
+                    : 'My Reported Issues Map'}
               </h2>
               <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
                 {isAdmin
                   ? 'Live geolocation pins of all reported issues across all municipal wards and users'
-                  : 'Live geolocation pins of issues reported by your citizen account'}
+                  : isWorker
+                    ? 'Live geolocation pins of civic repair jobs assigned to your field unit'
+                    : 'Live geolocation pins of issues reported by your citizen account'}
               </p>
             </div>
             <div className="flex flex-wrap items-center gap-3 text-xs">
@@ -292,7 +302,9 @@ export default function App() {
             <span>
               {isAdmin
                 ? 'CivicPulse Mobile Admin • Command Center'
-                : 'CivicPulse Mobile Citizen App • Geotagging Camera Ready'}
+                : isWorker
+                  ? 'CivicPulse Mobile Field Engineer • Assigned Jobs'
+                  : 'CivicPulse Mobile Citizen App • Geotagging Camera Ready'}
             </span>
           </div>
 
@@ -318,15 +330,15 @@ export default function App() {
               {/* Mobile Screen Header */}
               <div className="px-4 py-2.5 bg-white dark:bg-slate-900 border-b border-slate-100 dark:border-slate-800 flex items-center justify-between z-10 transition-colors">
                 <div className="flex items-center gap-2">
-                  <div className={`w-7 h-7 rounded-xl ${isAdmin ? 'bg-purple-600' : 'bg-sky-600'} text-white flex items-center justify-center font-bold text-xs`}>
+                  <div className={`w-7 h-7 rounded-xl ${isAdmin ? 'bg-purple-600' : isWorker ? 'bg-emerald-600' : 'bg-sky-600'} text-white flex items-center justify-center font-bold text-xs`}>
                     CP
                   </div>
                   <span className="font-bold text-xs text-slate-900 dark:text-white">
-                    {isAdmin ? 'Admin Console' : 'CivicPulse Citizen'}
+                    {isAdmin ? 'Admin Console' : isWorker ? 'Field Engineer' : 'CivicPulse Citizen'}
                   </span>
                 </div>
                 <div className="flex items-center gap-2">
-                  {!isAdmin && (
+                  {!isAdmin && !isWorker && (
                     <button
                       onClick={() => setShowStandaloneCamera(true)}
                       className="p-1.5 bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 rounded-lg text-xs font-semibold flex items-center gap-1"
@@ -356,7 +368,7 @@ export default function App() {
               {/* Mobile Bottom Navigation Bar (ROLE ISOLATED) */}
               <div className="absolute bottom-0 inset-x-0 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-t border-slate-200 dark:border-slate-800 py-2 px-6 flex items-center justify-around z-20 transition-colors">
                 {/* CITIZEN MOBILE BOTTOM BAR */}
-                {!isAdmin ? (
+                {!isAdmin && !isWorker ? (
                   <>
                     <button
                       onClick={() => setActiveView('citizen')}
@@ -385,6 +397,29 @@ export default function App() {
                     >
                       <MapPin className="w-5 h-5" />
                       <span>My Map</span>
+                    </button>
+                  </>
+                ) : isWorker ? (
+                  /* FIELD ENGINEER MOBILE BOTTOM BAR */
+                  <>
+                    <button
+                      onClick={() => setActiveView('worker')}
+                      className={`flex flex-col items-center gap-0.5 text-[10px] font-semibold transition-colors ${
+                        activeView === 'worker' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
+                      }`}
+                    >
+                      <Wrench className="w-5 h-5" />
+                      <span>Assigned Jobs</span>
+                    </button>
+
+                    <button
+                      onClick={() => setActiveView('map')}
+                      className={`flex flex-col items-center gap-0.5 text-[10px] font-semibold transition-colors ${
+                        activeView === 'map' ? 'text-emerald-600 dark:text-emerald-400' : 'text-slate-400'
+                      }`}
+                    >
+                      <MapPin className="w-5 h-5" />
+                      <span>Jobs Map</span>
                     </button>
                   </>
                 ) : (
@@ -429,7 +464,7 @@ export default function App() {
 
       {/* Modals */}
       <Suspense fallback={null}>
-        {showReportModal && !isAdmin && (
+        {showReportModal && !isAdmin && !isWorker && (
           <ReportIssueModal
             onClose={() => {
               setShowReportModal(false);
@@ -447,11 +482,12 @@ export default function App() {
             onClose={() => setSelectedComplaint(null)}
             onStatusUpdated={fetchComplaints}
             darkMode={darkMode}
+            isMobile={isMobileDeviceFrame}
           />
         )}
 
         {/* Standalone Geotag Camera Launcher from Mobile View */}
-        {showStandaloneCamera && !isAdmin && (
+        {showStandaloneCamera && !isAdmin && !isWorker && (
           <GeotagCamera
             onCapture={data => {
               setPendingCapture(data);

@@ -5,7 +5,6 @@ import {
   Monitor,
   Camera,
   LogOut,
-  User,
   Shield,
   MapPin,
   RefreshCw,
@@ -13,7 +12,8 @@ import {
   Moon,
   FileText,
   Bell,
-  WifiOff
+  WifiOff,
+  Wrench
 } from 'lucide-react';
 import { api } from '../utils/api';
 import { useAuth } from '../context/AuthContext';
@@ -35,7 +35,9 @@ export default function Navbar({
 }) {
   const { user, logout } = useAuth();
   const { region, setShowRegionPicker } = useLocationContext();
-  const isAdmin = user?.role === 'admin';
+  const isAdmin = user?.role === 'admin' || user?.rbacRole === 'ADMIN';
+  const isWorker = user?.role === 'field_worker' || user?.rbacRole === 'FIELD_WORKER';
+  const roleLabel = isAdmin ? 'Admin' : isWorker ? 'Field Engineer' : 'Citizen';
   const [notifOpen, setNotifOpen] = React.useState(false);
   const [myNotifs, setMyNotifs] = React.useState([]);
   const [unreadCount, setUnreadCount] = React.useState(0);
@@ -57,38 +59,40 @@ export default function Navbar({
   }, [loadNotifs]);
 
   return (
-    <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 transition-colors">
-      <div className="w-full px-3 sm:px-6 lg:px-8 h-14 flex items-center justify-between gap-2 sm:gap-3">
+    <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800 sticky top-0 z-40 transition-colors w-full max-w-full overflow-x-clip">
+      <div className="w-full px-3 sm:px-4 lg:px-6 min-h-14 py-1.5 flex flex-wrap items-center justify-between gap-2">
         {/* Brand Logo & Name */}
-        <div className="flex items-center gap-2.5 min-w-0 flex-shrink-0">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-600/25 flex-shrink-0">
-            <ShieldCheck className="w-5 h-5" />
+        <div className="flex items-center gap-2 min-w-0 flex-shrink-0">
+          <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-xl bg-gradient-to-tr from-sky-600 to-indigo-600 flex items-center justify-center text-white shadow-md shadow-sky-600/25 flex-shrink-0">
+            <ShieldCheck className="w-4 h-4 sm:w-5 sm:h-5" />
           </div>
-          <div className="flex items-center gap-2 min-w-0">
-            <span className="font-extrabold text-base sm:text-lg tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
+          <div className="flex items-center gap-1.5 sm:gap-2 min-w-0">
+            <span className="font-extrabold text-sm sm:text-lg tracking-tight text-slate-900 dark:text-white whitespace-nowrap">
               Civic<span className="text-sky-600 dark:text-sky-400">Pulse</span>
             </span>
             <span
-              className={`text-[10px] font-bold px-2 py-0.5 rounded-md font-mono uppercase flex-shrink-0 ${
+              className={`text-[10px] font-bold px-1.5 sm:px-2 py-0.5 rounded-md font-mono uppercase flex-shrink-0 whitespace-nowrap ${
                 isAdmin
                   ? 'bg-purple-100 dark:bg-purple-950 text-purple-800 dark:text-purple-300 border border-purple-200 dark:border-purple-800'
-                  : 'bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800'
+                  : isWorker
+                    ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800'
+                    : 'bg-sky-100 dark:bg-sky-950 text-sky-800 dark:text-sky-300 border border-sky-200 dark:border-sky-800'
               }`}
             >
-              {isAdmin ? 'Admin' : 'Citizen'}
+              {roleLabel}
             </span>
           </div>
         </div>
 
-        {/* View Switcher Tabs (Desktop / Tablet >= 640px) */}
+        {/* View Switcher Tabs (Desktop / Tablet >= 640px and not in 390px simulator) */}
         {!isMobileDeviceFrame && (
-          <nav className="hidden sm:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold">
+          <nav className="hidden md:flex items-center gap-1 bg-slate-100 dark:bg-slate-800 p-1 rounded-xl text-xs font-semibold flex-shrink-0">
             {/* CITIZEN ONLY TABS */}
-            {!isAdmin && (
+            {!isAdmin && !isWorker && (
               <>
                 <button
                   onClick={() => setActiveView('citizen')}
-                  className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                  className={`px-2.5 lg:px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                     activeView === 'citizen'
                       ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -99,7 +103,7 @@ export default function Navbar({
                 </button>
                 <button
                   onClick={() => setActiveView('map')}
-                  className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                  className={`px-2.5 lg:px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                     activeView === 'map'
                       ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -111,12 +115,40 @@ export default function Navbar({
               </>
             )}
 
+            {/* FIELD WORKER ONLY TABS */}
+            {isWorker && (
+              <>
+                <button
+                  onClick={() => setActiveView('worker')}
+                  className={`px-2.5 lg:px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                    activeView === 'worker'
+                      ? 'bg-emerald-600 text-white shadow-sm'
+                      : 'text-emerald-700 dark:text-emerald-300 hover:text-emerald-900 dark:hover:text-white'
+                  }`}
+                >
+                  <Wrench className="w-3.5 h-3.5" />
+                  <span>Assigned Jobs</span>
+                </button>
+                <button
+                  onClick={() => setActiveView('map')}
+                  className={`px-2.5 lg:px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
+                    activeView === 'map'
+                      ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
+                      : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
+                  }`}
+                >
+                  <MapPin className="w-3.5 h-3.5 text-emerald-500" />
+                  <span>Jobs Map</span>
+                </button>
+              </>
+            )}
+
             {/* ADMIN ONLY TABS */}
             {isAdmin && (
               <>
                 <button
                   onClick={() => setActiveView('admin')}
-                  className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                  className={`px-2.5 lg:px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                     activeView === 'admin'
                       ? 'bg-purple-600 text-white shadow-sm'
                       : 'text-purple-700 dark:text-purple-300 hover:text-purple-900 dark:hover:text-white'
@@ -127,7 +159,7 @@ export default function Navbar({
                 </button>
                 <button
                   onClick={() => setActiveView('map')}
-                  className={`px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 ${
+                  className={`px-2.5 lg:px-3 py-1.5 rounded-lg transition-all flex items-center gap-1.5 whitespace-nowrap ${
                     activeView === 'map'
                       ? 'bg-white dark:bg-slate-900 text-slate-900 dark:text-white shadow-sm'
                       : 'text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white'
@@ -142,7 +174,7 @@ export default function Navbar({
         )}
 
         {/* Action Controls & User Account */}
-        <div className="flex items-center gap-1.5 sm:gap-2 flex-shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap justify-end min-w-0">
           {offlineCount > 0 && (
             <button
               type="button"
@@ -267,25 +299,26 @@ export default function Navbar({
           </button>
 
           {/* Report Issue CTA (CITIZEN ONLY) */}
-          {!isAdmin && (
+          {!isAdmin && !isWorker && (
             <button
               onClick={onOpenReportModal}
-              className="px-2.5 sm:px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-xl shadow-md shadow-sky-600/25 transition-all flex items-center gap-1 active:scale-95"
+              className="px-2 sm:px-3 py-1.5 bg-sky-600 hover:bg-sky-500 text-white font-bold text-xs rounded-xl shadow-md shadow-sky-600/25 transition-all flex items-center gap-1 active:scale-95"
+              title="Report Civic Issue"
             >
               <Camera className="w-3.5 h-3.5 sm:w-4 sm:h-4" />
-              <span className="hidden xs:inline">Report</span>
+              <span className="hidden sm:inline">Report</span>
             </button>
           )}
 
           {/* User Profile Pill & Sign Out */}
           {user && (
-            <div className="flex items-center gap-1.5 sm:gap-2 border-l border-slate-200 dark:border-slate-800 pl-1.5 sm:pl-2.5">
+            <div className="flex items-center gap-1 sm:gap-2 border-l border-slate-200 dark:border-slate-800 pl-1.5 sm:pl-2">
               <div className="text-right hidden 2xl:block max-w-[120px] truncate">
                 <span className="text-xs font-bold text-slate-800 dark:text-slate-200 block truncate leading-tight">
                   {user.name}
                 </span>
                 <span className="text-[10px] text-slate-400 dark:text-slate-500 block truncate font-mono">
-                  {isAdmin ? 'Admin' : 'Citizen'}
+                  {roleLabel}
                 </span>
               </div>
 
@@ -293,11 +326,13 @@ export default function Navbar({
                 className={`w-7 h-7 sm:w-8 sm:h-8 rounded-xl flex items-center justify-center text-xs font-bold flex-shrink-0 ${
                   isAdmin
                     ? 'bg-purple-100 dark:bg-purple-950 text-purple-700 dark:text-purple-300 border border-purple-300 dark:border-purple-800'
-                    : 'bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800'
+                    : isWorker
+                      ? 'bg-emerald-100 dark:bg-emerald-950 text-emerald-700 dark:text-emerald-300 border border-emerald-300 dark:border-emerald-800'
+                      : 'bg-sky-100 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-300 dark:border-sky-800'
                 }`}
                 title={`${user.name} (${user.role})`}
               >
-                {isAdmin ? 'A' : user.name?.[0] || 'C'}
+                {isAdmin ? 'A' : isWorker ? 'W' : user.name?.[0] || 'C'}
               </div>
 
               <button
@@ -330,35 +365,10 @@ export default function Navbar({
         </div>
       </div>
 
-      {/* Responsive Secondary Navigation Bar for Small Screens (< 640px) */}
+      {/* Responsive Secondary Navigation Bar for Small Screens (< 768px) */}
       {!isMobileDeviceFrame && (
-        <div className="sm:hidden px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-around text-xs font-semibold transition-colors">
-          {!isAdmin ? (
-            <>
-              <button
-                onClick={() => setActiveView('citizen')}
-                className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
-                  activeView === 'citizen'
-                    ? 'bg-sky-600 text-white'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                <FileText className="w-3.5 h-3.5" />
-                <span>My Grievances</span>
-              </button>
-              <button
-                onClick={() => setActiveView('map')}
-                className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
-                  activeView === 'map'
-                    ? 'bg-sky-600 text-white'
-                    : 'text-slate-600 dark:text-slate-400'
-                }`}
-              >
-                <MapPin className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
-                <span>My Issues Map</span>
-              </button>
-            </>
-          ) : (
+        <div className="md:hidden px-3 py-1.5 bg-slate-50 dark:bg-slate-900 border-t border-slate-200 dark:border-slate-800 flex items-center justify-around text-xs font-semibold transition-colors">
+          {isAdmin ? (
             <>
               <button
                 onClick={() => setActiveView('admin')}
@@ -381,6 +391,56 @@ export default function Navbar({
               >
                 <MapPin className="w-3.5 h-3.5 text-purple-500" />
                 <span>Citywide Map</span>
+              </button>
+            </>
+          ) : isWorker ? (
+            <>
+              <button
+                onClick={() => setActiveView('worker')}
+                className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
+                  activeView === 'worker'
+                    ? 'bg-emerald-600 text-white'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                <Wrench className="w-3.5 h-3.5" />
+                <span>Assigned Jobs</span>
+              </button>
+              <button
+                onClick={() => setActiveView('map')}
+                className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
+                  activeView === 'map'
+                    ? 'bg-emerald-600 text-white'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                <MapPin className="w-3.5 h-3.5 text-emerald-500" />
+                <span>Jobs Map</span>
+              </button>
+            </>
+          ) : (
+            <>
+              <button
+                onClick={() => setActiveView('citizen')}
+                className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
+                  activeView === 'citizen'
+                    ? 'bg-sky-600 text-white'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                <FileText className="w-3.5 h-3.5" />
+                <span>My Grievances</span>
+              </button>
+              <button
+                onClick={() => setActiveView('map')}
+                className={`py-1 px-3 rounded-lg flex items-center gap-1.5 ${
+                  activeView === 'map'
+                    ? 'bg-sky-600 text-white'
+                    : 'text-slate-600 dark:text-slate-400'
+                }`}
+              >
+                <MapPin className="w-3.5 h-3.5 text-sky-600 dark:text-sky-400" />
+                <span>My Issues Map</span>
               </button>
             </>
           )}

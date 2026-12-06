@@ -60,10 +60,16 @@ export default function CitizenDashboard({
   const stats = useMemo(() => {
     const list = user?.role === 'citizen' ? complaints.filter(c => c.userId === user.id) : complaints;
     const total = list.length;
-    const pending = list.filter(c => c.status === 'Pending').length;
-    const inProgress = list.filter(c => c.status === 'In Progress').length;
+    const pending = list.filter(c => ['Pending', 'Reopened'].includes(c.status)).length;
+    const inProgress = list.filter(c =>
+      ['Assigned', 'In Progress', 'Escalated', 'Pending Verification'].includes(c.status)
+    ).length;
     const resolved = list.filter(c => c.status === 'Resolved').length;
-    return { total, pending, inProgress, resolved };
+    const byStatus = list.reduce((acc, c) => {
+      acc[c.status] = (acc[c.status] || 0) + 1;
+      return acc;
+    }, {});
+    return { total, pending, inProgress, resolved, byStatus };
   }, [complaints, user]);
 
   return (
@@ -155,17 +161,17 @@ export default function CitizenDashboard({
       <div className={`bg-white dark:bg-slate-800 p-3.5 sm:p-4 rounded-2xl border border-slate-200/80 dark:border-slate-700 shadow-sm flex ${isMobile ? 'flex-col gap-3' : 'flex-col sm:flex-row sm:items-center justify-between gap-3'} transition-colors`}>
         {/* Status Pills */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0 no-scrollbar text-xs">
-          {['All', 'Pending', 'In Progress', 'Resolved'].map(st => (
+          {['All', 'Pending', 'Assigned', 'In Progress', 'Pending Verification', 'Escalated', 'Reopened', 'Resolved'].map(st => (
             <button
               key={st}
               onClick={() => setStatusFilter(st)}
               className={`px-3.5 py-1.5 rounded-xl font-semibold transition-all whitespace-nowrap ${
                 statusFilter === st
                   ? 'bg-slate-900 dark:bg-sky-600 text-white shadow-sm'
-                  : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-650'
+                  : 'bg-slate-100 dark:bg-slate-700 text-slate-600 dark:text-slate-300 hover:bg-slate-200 dark:hover:bg-slate-600'
               }`}
             >
-              {st} {st !== 'All' && `(${stats[st === 'In Progress' ? 'inProgress' : st.toLowerCase()] || 0})`}
+              {st} {st !== 'All' && `(${stats.byStatus?.[st] || 0})`}
             </button>
           ))}
         </div>

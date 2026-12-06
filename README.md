@@ -28,7 +28,7 @@ flowchart LR
 
 ---
 
-## Complete Incremental Build History (`Step 0` – `Step 24`)
+## Complete Incremental Build History (`Step 0` – `Step 25`)
 
 | Step | Milestone |
 | :--- | :--- |
@@ -44,6 +44,7 @@ flowchart LR
 | **Step 22** | `FieldWorkerPortal.jsx`, `liveOnly` camera, `≤50m` geofenced proof-of-resolution, and Citizen 48-hour Confirm/Reopen verification loop |
 | **Step 23** | 5-min `node-cron` SLA Escalation + 48h Auto-Resolve worker, Unified Notifications Bell + Web Push, WhatsApp Bot + PII-safe tracker, Offline PWA Sync |
 | **Step 24** | Automated `vitest` + `supertest` E2E test suite (isolated SQLite), env audit, and updated `README.md`, `CHANGELOG.md`, `HOW_TO_RUN.txt` |
+| **Step 25** | Hybrid Multi-Shard SHA-256 Blockchain Ledger (`blockchainService.js`, `BlockchainProofModal.jsx`, `AdminLedgerTab.jsx`, `/api/public/verify-chain`, `/api/public/ledger`, `/api/public/track/:id/proof`) |
 
 ---
 
