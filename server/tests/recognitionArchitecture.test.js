@@ -325,8 +325,12 @@ describe('CivicPulse Recognition Architecture & Backend Consistency Regression S
     }).png().toBuffer();
     const validPngDataUri = `data:image/png;base64,${validPngBuf.toString('base64')}`;
 
+    const loginRes = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'citizen@example.com', password: 'Citizen@123' });
     const uploadRes = await request(app)
       .post('/api/upload')
+      .set('Authorization', `Bearer ${loginRes.body.token}`)
       .send({
         base64Image: validPngDataUri,
         filename: 'test-upload-context.png',

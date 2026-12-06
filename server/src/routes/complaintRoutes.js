@@ -95,9 +95,16 @@ router.get('/', cacheMiddleware(15), async (req, res) => {
   res.json(complaints);
 });
 
-router.get('/:id', async (req, res) => {
+router.get('/:id', authenticateToken, async (req, res) => {
   const complaint = await db.getComplaintById(req.params.id);
   if (!complaint) return res.status(404).json({ error: 'Complaint not found' });
+  const rbac = normalizeRole(req.user.rbacRole || req.user.role);
+  if (rbac === 'CITIZEN' && complaint.userId !== req.user.id) {
+    return res.status(403).json({ error: 'Access denied for this complaint' });
+  }
+  if (rbac === 'FIELD_WORKER' && complaint.assignedWorkerId !== req.user.id) {
+    return res.status(403).json({ error: 'Access denied for unassigned complaint' });
+  }
   res.json(complaint);
 });
 

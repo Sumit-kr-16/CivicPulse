@@ -61,16 +61,6 @@ export function AuthProvider({ children }) {
     return res.user;
   };
 
-  const loginWithOtp = async (email, otp) => {
-    const res = await api.verifyOtp(email, otp);
-    if (res.token && res.user) {
-      localStorage.setItem('civicpulse_token', res.token);
-      localStorage.setItem('civicpulse_user', JSON.stringify(res.user));
-      setUser(res.user);
-    }
-    return res;
-  };
-
   const loginWithGoogle = async (payload) => {
     const res = await api.loginWithGoogle(payload);
     localStorage.setItem('civicpulse_token', res.token);
@@ -112,7 +102,6 @@ export function AuthProvider({ children }) {
         loading,
         login,
         register,
-        loginWithOtp,
         loginWithGoogle,
         loginWithDigiLocker,
         logout,

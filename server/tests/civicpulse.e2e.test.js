@@ -105,8 +105,13 @@ describe('CivicPulse End-to-End Backend Verification (Isolated SQLite)', () => {
       .withMetadata({ exif: { IFD0: { Make: 'TestCam' } } })
       .toBuffer();
 
+    const rajesh = await request(app)
+      .post('/api/auth/login')
+      .send({ email: 'citizen@example.com', password: 'Citizen@123' });
+
     const upRes = await request(app)
       .post('/api/upload')
+      .set('Authorization', `Bearer ${rajesh.body.token}`)
       .send({
         base64Image: 'data:image/jpeg;base64,' + jpgWithExif.toString('base64'),
         filename: 'vitest-pothole.jpg',
@@ -121,9 +126,6 @@ describe('CivicPulse End-to-End Backend Verification (Isolated SQLite)', () => {
     const aarav = await request(app)
       .post('/api/auth/oauth/google')
       .send({ email: 'aarav.mehta@gmail.com', password: 'Google@123' });
-    const rajesh = await request(app)
-      .post('/api/auth/login')
-      .send({ email: 'citizen@example.com', password: 'Citizen@123' });
 
     const payload = {
       issueId: 'vitest-dup-1',
@@ -438,6 +440,7 @@ describe('CivicPulse End-to-End Backend Verification (Isolated SQLite)', () => {
 
     const up = await request(app)
       .post('/api/upload')
+      .set('Authorization', `Bearer ${adm.body.token}`)
       .send({ base64Image: validPng, filename: 'ledger-evidence.png' });
     expect(up.status).toBe(200);
     expect(up.body.mediaHash).toMatch(/^[a-f0-9]{64}$/);

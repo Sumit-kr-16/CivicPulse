@@ -113,7 +113,7 @@ router.get('/issues', cacheMiddleware(300), (req, res) => {
   }
 });
 
-router.post('/upload', async (req, res) => {
+router.post('/upload', authenticateToken, aiQuotaMiddleware, async (req, res) => {
   if (req.body && req.body.base64Image) {
     try {
       const { base64Image, filename } = req.body;
@@ -381,7 +381,7 @@ router.get('/public/track/:id', async (req, res) => {
   });
 });
 
-router.post('/translate', async (req, res) => {
+router.post('/translate', aiQuotaMiddleware, async (req, res) => {
   try {
     const { texts = [], targetLang = 'en', targetLangName = 'English' } = req.body || {};
     const result = await translateBatch({ texts, targetLang, targetLangName });

@@ -254,10 +254,8 @@ export const api = {
   },
 
   async uploadImage(base64Image, filename, options = {}) {
-    const res = await fetch(`${API_BASE}/upload`, {
+    const res = await authFetch(`${API_BASE}/upload`, {
       method: 'POST',
-      credentials: 'include',
-      headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         base64Image,
         filename,

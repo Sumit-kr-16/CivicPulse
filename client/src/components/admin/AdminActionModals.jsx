@@ -121,7 +121,7 @@ export default function AdminActionModals({
             <form onSubmit={handleResolutionSubmit} className="space-y-4 text-xs">
               <div>
                 <label className="block font-semibold uppercase tracking-wider text-slate-600 dark:text-slate-300 mb-1.5">
-                  Resolution Proof Photo (Optional)
+                  Resolution Proof Photo <span className="text-red-500">*</span>
                 </label>
 
                 {resolutionImage ? (
@@ -142,7 +142,7 @@ export default function AdminActionModals({
                     className="w-full py-3 px-4 bg-slate-50 dark:bg-slate-900 hover:bg-slate-100 dark:hover:bg-slate-850 border border-slate-200 dark:border-slate-700 rounded-xl text-slate-700 dark:text-slate-300 font-semibold flex items-center justify-center gap-2 transition-colors"
                   >
                     <Camera className="w-4 h-4 text-sky-600" />
-                    Snap Geotagged Resolution Photo (Optional)
+                    Snap Geotagged Resolution Photo (Required)
                   </button>
                 )}
               </div>

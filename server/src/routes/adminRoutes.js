@@ -5,6 +5,8 @@ import { requireAdmin } from '../middleware/auth.js';
 import { getSystemMetricsSnapshot, cacheMiddleware } from '../middleware/systemDesign.js';
 import { runSlaSweepOnce } from '../jobs/slaWorker.js';
 import { getTaskQueueStats } from '../jobs/taskQueue.js';
+import { appendBlock } from '../services/blockchainService.js';
+import { invalidateCache } from '../middleware/systemDesign.js';
 
 const router = Router();
 
@@ -33,6 +35,24 @@ router.get('/workers', requireAdmin, async (req, res) => {
 
 router.post('/auto-resolve-expired', requireAdmin, async (req, res) => {
   const resolvedIds = await db.autoResolveExpiredVerifications();
+  for (const resolvedId of resolvedIds) {
+    const comp = await db.getComplaintById(resolvedId);
+    if (comp) {
+      await appendBlock(db, {
+        shardId: comp.shardId || 'shard_west',
+        complaintId: comp.id,
+        eventType: 'RESOLVED',
+        actorRole: 'ADMIN',
+        data: {
+          status: comp.status,
+          auto_resolved_48h: true
+        }
+      });
+    }
+  }
+  if (resolvedIds.length > 0) {
+    invalidateCache(['/api/complaints', '/api/stats', '/api/admin/analytics']);
+  }
   res.json({ ok: true, resolvedCount: resolvedIds.length, resolvedIds });
 });
 
@@ -70,8 +90,8 @@ router.get('/analytics', requireAdmin, cacheMiddleware(20), async (req, res) => 
   const complaints = await db.getComplaints({ shardId, limit: 1000 });
   const total = complaints.length;
   const resolved = complaints.filter(c => c.status === 'Resolved');
-  const pending = complaints.filter(c => c.status === 'Pending').length;
-  const inProgress = complaints.filter(c => c.status === 'In Progress').length;
+  const pending = complaints.filter(c => ['Pending', 'Reopened'].includes(c.status)).length;
+  const inProgress = complaints.filter(c => ['Assigned', 'In Progress', 'Escalated'].includes(c.status)).length;
   const pendingVerification = complaints.filter(c => c.status === 'Pending Verification').length;
   const slaBreached = complaints.filter(c => Number(c.escalationLevel || 0) > 0).length;
 
