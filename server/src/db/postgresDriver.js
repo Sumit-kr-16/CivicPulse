@@ -1301,10 +1301,11 @@ export function createPostgresDb(connectionString) {
         where.push(`complaint_id = $${params.length}`);
       }
       const dir = String(order).toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+      const orderBy = dir === 'DESC' ? 'timestamp DESC, block_index DESC' : 'shard_id ASC, block_index ASC';
       const lim = Math.min(Math.max(1, Number(limit) || 100), 10000);
       const off = Math.max(0, Number(offset) || 0);
       params.push(lim, off);
-      const sql = `SELECT * FROM blockchain_ledger ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY shard_id ASC, block_index ${dir} LIMIT $${params.length - 1} OFFSET $${params.length}`;
+      const sql = `SELECT * FROM blockchain_ledger ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY ${orderBy} LIMIT $${params.length - 1} OFFSET $${params.length}`;
       const res = await pool.query(sql, params);
       return res.rows.map(r => ({
         id: r.id,

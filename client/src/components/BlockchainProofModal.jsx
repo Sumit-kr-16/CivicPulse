@@ -25,7 +25,19 @@ export function CopyHashButton({ label, value }) {
   const handleCopy = async () => {
     if (!value) return;
     try {
-      await navigator.clipboard.writeText(value);
+      if (navigator.clipboard?.writeText) {
+        await navigator.clipboard.writeText(value);
+      } else {
+        const ta = document.createElement('textarea');
+        ta.value = value;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        document.body.removeChild(ta);
+      }
       setCopied(true);
       setTimeout(() => setCopied(false), 1500);
     } catch {
@@ -208,7 +220,13 @@ export default function BlockchainProofModal({ ticketId, onClose, isMobile = fal
                           <CopyHashButton label="Block Hash" value={b.blockHash} />
                           <CopyHashButton label="Prev Hash" value={b.previousHash} />
                           <CopyHashButton label="Payload Hash" value={b.payloadHash} />
-                          {mediaHash && <CopyHashButton label="Media Hash" value={mediaHash} />}
+                          {mediaHash ? (
+                            <CopyHashButton label="Media Hash" value={mediaHash} />
+                          ) : (
+                            <div className="text-[11px] text-slate-400 dark:text-slate-500 px-2.5 py-1 bg-slate-50/50 dark:bg-slate-900/40 rounded-lg border border-slate-200/70 dark:border-slate-700/60">
+                              Media Hash: No media attached
+                            </div>
+                          )}
                         </div>
 
                         <button
@@ -221,7 +239,7 @@ export default function BlockchainProofModal({ ticketId, onClose, isMobile = fal
                         </button>
 
                         {isExpanded && (
-                          <pre className="p-2.5 rounded-lg bg-slate-950 text-emerald-300 font-mono text-[10px] overflow-x-auto">
+                          <pre className="p-2.5 rounded-lg bg-slate-950 text-emerald-300 font-mono text-[10px] overflow-x-auto max-w-full whitespace-pre-wrap break-words">
                             {JSON.stringify(b.payloadData, null, 2)}
                           </pre>
                         )}

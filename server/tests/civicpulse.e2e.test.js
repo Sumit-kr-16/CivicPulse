@@ -506,6 +506,9 @@ describe('CivicPulse End-to-End Backend Verification (Isolated SQLite)', () => {
     expect(dbTamperProof.body.status).toBe('TAMPER_DETECTED');
 
     // Restore complaint status, then Tamper Test B: Direct SQL update on blockchain_ledger
+    const origSnap = rawDb
+      .prepare("SELECT payload_snapshot FROM blockchain_ledger WHERE complaint_id = ? AND event_type = 'CREATED'")
+      .get(cid).payload_snapshot;
     rawDb.prepare("UPDATE complaints SET status = 'Pending Verification' WHERE id = ?").run(cid);
     rawDb
       .prepare("UPDATE blockchain_ledger SET payload_snapshot = '{\"status\":\"Hacked\"}' WHERE complaint_id = ? AND event_type = 'CREATED'")
@@ -515,6 +518,49 @@ describe('CivicPulse End-to-End Backend Verification (Isolated SQLite)', () => {
     expect(chainTampered.status).toBe(200);
     expect(chainTampered.body.valid).toBe(false);
     expect(chainTampered.body.brokenAt).toBeTruthy();
+
+    // Restore original snapshot so subsequent tests see a valid chain
+    rawDb
+      .prepare("UPDATE blockchain_ledger SET payload_snapshot = ? WHERE complaint_id = ? AND event_type = 'CREATED'")
+      .run(origSnap, cid);
     rawDb.close();
+  });
+
+  it('8. Cross-shard ledger ordering returns newest blocks first and verify-chain passes', async () => {
+    const { appendBlock } = await import('../src/services/blockchainService.js');
+    const bSouth = await appendBlock(db, {
+      shardId: 'shard_south',
+      complaintId: 'CP-2026-ORDER-1',
+      eventType: 'CREATED',
+      actorRole: 'CITIZEN',
+      data: { status: 'Pending', category: 'Roads & Footpaths' }
+    });
+    await new Promise(r => setTimeout(r, 20));
+    const bNorth = await appendBlock(db, {
+      shardId: 'shard_north',
+      complaintId: 'CP-2026-ORDER-2',
+      eventType: 'CREATED',
+      actorRole: 'CITIZEN',
+      data: { status: 'Pending', category: 'Water Supply & Sewerage' }
+    });
+
+    const ledgerRes = await request(app).get('/api/public/ledger?limit=500&offset=-5');
+    expect(ledgerRes.status).toBe(200);
+    expect(ledgerRes.body.limit).toBe(100);
+    expect(ledgerRes.body.offset).toBe(0);
+
+    const blocks = ledgerRes.body.blocks;
+    expect(blocks.length).toBeGreaterThanOrEqual(2);
+    const idxNorth = blocks.findIndex(b => b.id === bNorth.id);
+    const idxSouth = blocks.findIndex(b => b.id === bSouth.id);
+    expect(idxNorth).toBeGreaterThanOrEqual(0);
+    expect(idxSouth).toBeGreaterThan(idxNorth);
+    for (let i = 1; i < blocks.length; i++) {
+      expect(blocks[i - 1].timestamp >= blocks[i].timestamp).toBe(true);
+    }
+
+    const verifyAll = await request(app).get('/api/public/verify-chain');
+    expect(verifyAll.status).toBe(200);
+    expect(verifyAll.body.valid).toBe(true);
   });
 });

@@ -2,7 +2,7 @@ import { Router } from 'express';
 import fs from 'fs';
 import path from 'path';
 import multer from 'multer';
-import { DATA_DIR, DEMO_MODE } from '../config/env.js';
+import { DATA_DIR, DEMO_MODE, IS_STAGING } from '../config/env.js';
 import { db } from '../db/index.js';
 import { cacheMiddleware } from '../middleware/systemDesign.js';
 import { REGIONAL_SHARDS, REGION_PRESETS, findNearestOffice, loadGovernmentOffices } from '../services/shardingService.js';
@@ -50,6 +50,7 @@ router.get('/health', async (req, res) => {
       time: new Date().toISOString(),
       service: 'CivicPulse API',
       demoMode: DEMO_MODE,
+      staging: IS_STAGING,
       database
     });
   } catch (err) {
@@ -287,7 +288,7 @@ router.get('/public/track/:id/proof', async (req, res) => {
 
 router.get('/public/ledger', async (req, res) => {
   const shardId = typeof req.query.shard === 'string' && req.query.shard.trim() ? req.query.shard.trim() : undefined;
-  const limit = Math.min(Math.max(1, Number(req.query.limit) || 50), 200);
+  const limit = Math.min(Math.max(1, Number(req.query.limit) || 50), 100);
   const offset = Math.max(0, Number(req.query.offset) || 0);
   const blocks = await db.getLedgerBlocks({ shardId, limit, offset, order: 'DESC' });
   return res.json({

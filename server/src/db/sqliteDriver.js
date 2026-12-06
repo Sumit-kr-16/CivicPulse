@@ -304,7 +304,7 @@ export function createSqliteDb() {
       const users = sqlite.prepare('SELECT COUNT(*) AS count FROM users').get().count;
       const complaints = sqlite.prepare('SELECT COUNT(*) AS count FROM complaints').get().count;
       const verificationLogs = sqlite.prepare('SELECT COUNT(*) AS count FROM auth_verification_logs').get().count;
-      return { engine: 'sqlite (local fallback)', file: 'server/data/civicpulse.db', users, complaints, verificationLogs };
+      return { engine: 'sqlite (local fallback)', file: `server/data/${path.basename(DB_FILE)}`, users, complaints, verificationLogs };
     },
 
     async logAuthVerification({ userId = null, email, provider, verificationMode, verified = true }) {
@@ -1050,10 +1050,11 @@ export function createSqliteDb() {
         params.push(complaintId);
       }
       const dir = String(order).toUpperCase() === 'DESC' ? 'DESC' : 'ASC';
+      const orderBy = dir === 'DESC' ? 'timestamp DESC, block_index DESC' : 'shard_id ASC, block_index ASC';
       const lim = Math.min(Math.max(1, Number(limit) || 100), 10000);
       const off = Math.max(0, Number(offset) || 0);
       params.push(lim, off);
-      const sql = `SELECT * FROM blockchain_ledger ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY shard_id ASC, block_index ${dir} LIMIT ? OFFSET ?`;
+      const sql = `SELECT * FROM blockchain_ledger ${where.length ? `WHERE ${where.join(' AND ')}` : ''} ORDER BY ${orderBy} LIMIT ? OFFSET ?`;
       const rows = sqlite.prepare(sql).all(...params);
       return rows.map(r => ({
         id: r.id,

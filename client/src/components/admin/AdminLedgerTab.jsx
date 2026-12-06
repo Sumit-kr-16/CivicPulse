@@ -74,7 +74,7 @@ export default function AdminLedgerTab({ isMobile = false }) {
             runAudit();
             loadBlocks(selectedShard);
           }}
-          disabled={auditing}
+          disabled={auditing || loadingBlocks}
           className={`${isMobile ? 'w-full justify-center' : ''} px-4 py-2 bg-[#003366] hover:bg-[#002244] dark:bg-sky-600 dark:hover:bg-sky-500 disabled:opacity-50 text-white text-xs font-bold rounded-lg flex items-center gap-2 transition-colors`}
         >
           <RefreshCw className={`w-3.5 h-3.5 ${auditing ? 'animate-spin' : ''}`} />
@@ -151,8 +151,9 @@ export default function AdminLedgerTab({ isMobile = false }) {
           </h4>
           <select
             value={selectedShard}
+            disabled={loadingBlocks}
             onChange={e => setSelectedShard(e.target.value)}
-            className={`${isMobile ? 'w-full' : ''} px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200`}
+            className={`${isMobile ? 'w-full' : ''} px-3 py-1.5 rounded-lg bg-slate-50 dark:bg-slate-900 border border-slate-200 dark:border-slate-700 text-xs text-slate-800 dark:text-slate-200 disabled:opacity-50`}
           >
             {SHARD_OPTIONS.map(opt => (
               <option key={opt.id} value={opt.id}>
@@ -210,12 +211,12 @@ export default function AdminLedgerTab({ isMobile = false }) {
 
                 {selectedBlock?.id === b.id && (
                   <div className="pt-2 space-y-2 min-w-0" onClick={e => e.stopPropagation()}>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 min-w-0">
+                    <div className={`grid ${isMobile ? 'grid-cols-1' : 'grid-cols-1 sm:grid-cols-3'} gap-1.5 min-w-0`}>
                       <CopyHashButton label="Block" value={b.blockHash} />
                       <CopyHashButton label="Prev" value={b.previousHash} />
                       <CopyHashButton label="Payload" value={b.payloadHash} />
                     </div>
-                    <pre className="p-2.5 rounded-lg bg-slate-950 text-emerald-300 font-mono text-[10px] overflow-x-auto">
+                    <pre className="p-2.5 rounded-lg bg-slate-950 text-emerald-300 font-mono text-[10px] overflow-x-auto max-w-full whitespace-pre-wrap break-words">
                       {JSON.stringify(b.payloadData, null, 2)}
                     </pre>
                   </div>
