@@ -2,12 +2,12 @@ import fs from 'fs';
 import path from 'path';
 import { DatabaseSync } from 'node:sqlite';
 import bcrypt from 'bcryptjs';
-import { DATA_DIR } from '../config/env.js';
+import { DATA_DIR, SQLITE_DB_PATH } from '../config/env.js';
 import { resolveShard, haversineKm } from '../../sharding.js';
 import { seedUsers, seedOrganizations, loadLegacyUsers, loadLegacyComplaints } from './seedData.js';
 import { mapUserRow, mapComplaintRow, mapNotificationRow, mapUserNotificationRow, mapOrganizationRow, computeStats } from './mappers.js';
 
-const DB_FILE = process.env.SQLITE_DB_PATH || path.join(DATA_DIR, 'civicpulse.db');
+const DB_FILE = SQLITE_DB_PATH;
 
 export function createSqliteDb() {
   if (!fs.existsSync(DATA_DIR)) {
@@ -260,8 +260,8 @@ export function createSqliteDb() {
           accuracy, address, ward, image_url, image_thumb_url, geotag_verified,
           admin_notes, resolution_image_url, resolution_at, resolution_latitude,
           resolution_longitude, resolution_admin_email, resolution_notes,
-          shard_id, state, city, routed_office, sla_due_at, created_at, updated_at
-        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+          shard_id, state, city, routed_office, ai_metadata, sla_due_at, created_at, updated_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
       )
       .run(
         c.id, c.userId, c.userName, c.userEmail, c.userPhone || '',
@@ -277,6 +277,7 @@ export function createSqliteDb() {
         rp ? rp.adminEmail || null : null, rp ? rp.notes || null : null,
         shardId, c.state || '', c.city || '',
         c.routedOffice ? JSON.stringify(c.routedOffice) : null,
+        c.aiMetadata ? JSON.stringify(c.aiMetadata) : null,
         c.slaDueAt || null, c.createdAt, c.updatedAt
       );
 
@@ -655,6 +656,7 @@ export function createSqliteDb() {
         updatedAt: now,
         timeline: [{ status: 'Submitted', title: 'Grievance Registered', comment: 'Citizen logged issue with geotagged evidence and coordinates.', timestamp: now, actor: `${data.userName} (Citizen)` }],
         adminNotes: '',
+        aiMetadata: data.aiMetadata || null,
         resolutionProof: null
       };
       insertComplaint(newComplaint);

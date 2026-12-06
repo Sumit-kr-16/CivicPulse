@@ -4,7 +4,8 @@ import helmet from 'helmet';
 import cookieParser from 'cookie-parser';
 import fs from 'fs';
 import path from 'path';
-import { PORT, UPLOADS_DIR, CLIENT_DIST, CORS_ORIGINS, DEMO_MODE } from './src/config/env.js';
+import { PORT, UPLOADS_DIR, CLIENT_DIST, CORS_ORIGINS, DEMO_MODE, IS_STAGING, USE_POSTGRES, SQLITE_DB_PATH, DATABASE_URL } from './src/config/env.js';
+import { wrapRouterAsync } from './src/middleware/validate.js';
 import { rateLimitMiddleware, telemetryAndCompressionMiddleware } from './src/middleware/systemDesign.js';
 import { isLiveEmailActive } from './src/services/emailService.js';
 import publicRoutes from './src/routes/publicRoutes.js';
@@ -65,13 +66,38 @@ app.get('/uploads/:filename', async (req, res) => {
   }
 });
 
-// Modular API Routes
-app.use('/api', publicRoutes);
-app.use('/api/auth', authRoutes);
-app.use('/api/complaints', complaintRoutes);
-app.use('/api/admin', adminRoutes);
-app.use('/api/me', meRoutes);
-app.use('/api/webhooks/whatsapp', whatsappWebhook);
+// Modular API Routes (wrapped for Express 4 async error forwarding)
+app.use('/api', wrapRouterAsync(publicRoutes));
+app.use('/api/auth', wrapRouterAsync(authRoutes));
+app.use('/api/complaints', wrapRouterAsync(complaintRoutes));
+app.use('/api/admin', wrapRouterAsync(adminRoutes));
+app.use('/api/me', wrapRouterAsync(meRoutes));
+app.use('/api/webhooks/whatsapp', wrapRouterAsync(whatsappWebhook));
+
+// Centralized Express error middleware (handles async errors forwarded via next(err))
+app.use((err, req, res, _next) => {
+  const msg = String(err?.message || '');
+  const code = String(err?.code || '');
+  const isDbTransient =
+    ['ECONNRESET', 'ETIMEDOUT', 'ECONNREFUSED', '57P01', '53300', '08006', '08001'].includes(code) ||
+    /Connection terminated|connection timeout|ECONNRESET|ETIMEDOUT|too many clients/i.test(msg);
+
+  if (isDbTransient) {
+    console.warn(`[API DB UNAVAILABLE] ${req.method} ${req.originalUrl}: ${msg}`);
+    if (res.headersSent) return;
+    return res.status(503).json({
+      error: 'Database temporarily unavailable. Please retry shortly.',
+      code: 'DB_UNAVAILABLE'
+    });
+  }
+
+  const status = Number.isInteger(err?.status) && err.status >= 400 && err.status < 600 ? err.status : 500;
+  console.error(`[API ERROR] ${req.method} ${req.originalUrl}:`, msg || err);
+  if (res.headersSent) return;
+  return res.status(status).json({
+    error: status === 500 ? 'Internal server error' : msg
+  });
+});
 
 // Serve frontend dist if available
 if (fs.existsSync(CLIENT_DIST)) {
@@ -90,8 +116,13 @@ export async function initApp() {
 }
 
 if (process.env.NODE_ENV !== 'test') {
+  const dbLabel = USE_POSTGRES
+    ? `postgresql (host=${(() => { try { return new URL(DATABASE_URL).hostname; } catch { return 'unknown'; } })()})`
+    : `sqlite (path=${SQLITE_DB_PATH})`;
   app.listen(PORT, () => {
-    console.log(`CivicPulse Backend Server running on http://localhost:${PORT} (DEMO_MODE=${DEMO_MODE})`);
+    console.log(`CivicPulse Backend Server running on http://localhost:${PORT} (DEMO_MODE=${DEMO_MODE}, STAGING=${IS_STAGING})`);
+    console.log(`[DB] Driver: ${dbLabel}`);
+    console.log(`[STORAGE] Uploads Dir: ${UPLOADS_DIR}`);
     if (process.env.RUN_WORKERS !== 'false') {
       startSlaWorker();
     } else {

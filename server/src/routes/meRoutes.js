@@ -1,6 +1,7 @@
 import { Router } from 'express';
 import { db } from '../db/index.js';
 import { authenticateToken, clearRefreshTokenCookie } from '../middleware/auth.js';
+import { asyncHandler, wrapRouterAsync } from '../middleware/validate.js';
 
 const router = Router();
 
@@ -57,11 +58,11 @@ router.delete('/account', authenticateToken, async (req, res) => {
 });
 
 // Unified In-App Notifications & Web Push Subscription
-router.get('/notifications', authenticateToken, async (req, res) => {
+router.get('/notifications', authenticateToken, asyncHandler(async (req, res) => {
   const notifications = await db.getUserNotifications(req.user.id, req.query.limit || 50);
   const unreadCount = notifications.filter(n => !n.isRead).length;
   res.json({ notifications, unreadCount });
-});
+}));
 
 router.patch('/notifications/:id/read', authenticateToken, async (req, res) => {
   await db.markUserNotificationRead(req.params.id, req.user.id);
@@ -82,4 +83,4 @@ router.post('/push-subscribe', authenticateToken, async (req, res) => {
   res.json({ ok: true });
 });
 
-export default router;
+export default wrapRouterAsync(router);

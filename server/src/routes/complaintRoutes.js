@@ -1,6 +1,8 @@
+import fs from 'fs';
+import path from 'path';
 import { Router } from 'express';
 import jwt from 'jsonwebtoken';
-import { JWT_SECRET, RESOLUTION_GEOFENCE_METERS } from '../config/env.js';
+import { JWT_SECRET, RESOLUTION_GEOFENCE_METERS, UPLOADS_DIR } from '../config/env.js';
 import { db } from '../db/index.js';
 import { authenticateToken, requireAdmin, requireRole, normalizeRole } from '../middleware/auth.js';
 import { cacheMiddleware, invalidateCache } from '../middleware/systemDesign.js';
@@ -8,8 +10,23 @@ import { isLiveEmailActive, sendOfficeAlertEmail } from '../services/emailServic
 import { notifyUser } from '../services/notificationService.js';
 import { resolveShard, pickShardNode, findNearestOffice, haversineKm, loadGovernmentOffices } from '../services/shardingService.js';
 import { analyzeCivicEvidence, normalizeVoiceGrievance } from '../services/aiTriageService.js';
+import { resolveCanonicalIssue, normalizeDepartmentName, getDepartmentForCategory } from '../services/issueCatalogueService.js';
 import { enqueueBackgroundJob } from '../jobs/taskQueue.js';
 import { appendBlock } from '../services/blockchainService.js';
+
+function loadLocalImageBuffer(imageUrl) {
+  if (!imageUrl || typeof imageUrl !== 'string') return null;
+  if (imageUrl.startsWith('data:image/')) {
+    const match = imageUrl.match(/^data:image\/[^;]+;base64,(.+)$/i);
+    return match ? Buffer.from(match[1], 'base64') : null;
+  }
+  if (imageUrl.startsWith('/uploads/')) {
+    const fname = path.basename(imageUrl);
+    const fpath = path.join(UPLOADS_DIR, fname);
+    if (fs.existsSync(fpath)) return fs.readFileSync(fpath);
+  }
+  return null;
+}
 
 const router = Router();
 
@@ -218,11 +235,21 @@ router.post('/', authenticateToken, async (req, res) => {
     });
   }
 
+  const canonical = resolveCanonicalIssue({ issueId, issueTitle: cleanTitle, category });
+  const effectiveCategory = canonical.canonicalCategory || category || '';
+  const effectiveDepartment =
+    (canonical.matched ? canonical.canonicalDepartment : null) ||
+    normalizeDepartmentName(department) ||
+    getDepartmentForCategory(effectiveCategory) ||
+    'Central Municipal Administration';
+
   const aiMetadata =
     req.body.aiMetadata ||
     (await analyzeCivicEvidence({
+      imageBuffer: loadLocalImageBuffer(imageUrl),
+      issueId: canonical.canonicalIssueId || issueId || '',
       issueTitle: cleanTitle,
-      category,
+      category: effectiveCategory,
       description: cleanDescription,
       severity
     }));
@@ -235,7 +262,7 @@ router.post('/', authenticateToken, async (req, res) => {
   const nearestOffice = findNearestOffice(offices, {
     latitude: latNum,
     longitude: lngNum,
-    department,
+    department: effectiveDepartment,
     shardId: resolvedShard
   });
 
@@ -250,8 +277,8 @@ router.post('/', authenticateToken, async (req, res) => {
     userPhone: currentUser ? currentUser.phone : '',
     issueId,
     issueTitle: cleanTitle,
-    category,
-    department,
+    category: effectiveCategory,
+    department: effectiveDepartment,
     severity: normalizedSeverity,
     description: cleanDescription,
     latitude: latNum,

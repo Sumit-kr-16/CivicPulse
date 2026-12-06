@@ -14,64 +14,82 @@ export const YOLO_CLASS_MAPPING = {
   'Damaged Road issues': {
     category: 'Roads & Footpaths',
     severity: 'High',
-    issueHint: 'Damaged Road Surface / Cracks'
+    issueHint: 'Damaged Road Surface / Cracks',
+    canonicalIssueIds: ['rd-006', 'rd-007', 'rd-008', 'rd-014']
   },
   'Pothole Issues': {
     category: 'Roads & Footpaths',
     severity: 'High',
-    issueHint: 'Severe Pothole on Road'
+    issueHint: 'Pothole on Main Arterial Road',
+    canonicalIssueIds: ['rd-001', 'rd-002', 'rd-003']
   },
   'Illegal Parking Issues': {
     category: 'Traffic & Road Safety',
     severity: 'Medium',
-    issueHint: 'Illegal Parking / Obstruction'
+    issueHint: 'Commercial Trucks Parked Illegally in Residential Zone',
+    canonicalIssueIds: ['tr-004', 'tr-006', 'tr-007']
   },
   'Broken Road Sign Issues': {
     category: 'Traffic & Road Safety',
     severity: 'High',
-    issueHint: 'Damaged or Missing Road Sign'
+    issueHint: 'Broken / Knocked Down Traffic Direction Signboard',
+    canonicalIssueIds: ['tr-003', 'tr-009']
   },
   'Fallen trees': {
     category: 'Parks, Gardens & Trees',
     severity: 'High',
-    issueHint: 'Fallen Tree Blocking Path'
+    issueHint: 'Fallen Tree Branch Obstructing Road or Walkway',
+    canonicalIssueIds: ['pk-001', 'pk-002']
   },
   'Littering/Garbage on Public Places': {
     category: 'Solid Waste & Sanitation',
     severity: 'Medium',
-    issueHint: 'Garbage / Littering in Public Place'
+    issueHint: 'Garbage Dump Uncleared for Over 48 Hours',
+    canonicalIssueIds: ['sw-001', 'sw-002', 'sw-005', 'sw-006', 'sw-010', 'sw-013']
   },
   'Vandalism Issues': {
-    category: 'Public Amenities & Transport',
+    category: 'Parks, Gardens & Trees',
     severity: 'Medium',
-    issueHint: 'Public Property Vandalism'
+    issueHint: 'Broken / Vandalized Park Benches',
+    canonicalIssueIds: ['pk-005']
   },
   'Dead Animal Pollution': {
-    category: 'Public Health & Environment',
+    category: 'Solid Waste & Sanitation',
     severity: 'Critical Crisis',
-    issueHint: 'Dead Animal Removal / Biohazard'
+    issueHint: 'Dead Animal Carcass on Public Road (Urgent)',
+    canonicalIssueIds: ['sw-003']
   },
   'Damaged concrete structures': {
     category: 'Roads & Footpaths',
     severity: 'High',
-    issueHint: 'Damaged Concrete Structure / Footpath'
+    issueHint: 'Damaged Curbstones and Edge Retaining Wall',
+    canonicalIssueIds: ['rd-018']
   },
   'Damaged Electric wires and poles': {
     category: 'Street Lighting & Electrical',
     severity: 'Critical Crisis',
-    issueHint: 'Damaged Electric Wires or Pole'
+    issueHint: 'Snapped / Hanging Overhead Electrical Wire',
+    canonicalIssueIds: ['lt-005', 'lt-006', 'lt-007', 'lt-011', 'lt-014']
   },
   'Drainage Overflow / Open Drainage': {
     category: 'Water Supply & Sewerage',
     severity: 'Critical Crisis',
-    issueHint: 'Drainage Overflow / Open Drain'
+    issueHint: 'Underground Sewer Line Overflowing on Street',
+    canonicalIssueIds: ['wt-001', 'wt-002', 'wt-007', 'wt-008', 'wt-011', 'wt-012']
   },
   'Open / Damaged Manhole': {
-    category: 'Water Supply & Sewerage',
+    category: 'Roads & Footpaths',
     severity: 'Critical Crisis',
-    issueHint: 'Open or Damaged Manhole'
+    issueHint: 'Missing Manhole Cover on Roadway',
+    canonicalIssueIds: ['rd-004', 'rd-005']
   }
 };
+
+export function isCategorySupportedByYolo(category = '') {
+  const clean = String(category || '').trim().toLowerCase();
+  if (!clean) return false;
+  return Object.values(YOLO_CLASS_MAPPING).some(m => m.category.toLowerCase() === clean);
+}
 
 let workerProc = null;
 let workerReadyPromise = null;

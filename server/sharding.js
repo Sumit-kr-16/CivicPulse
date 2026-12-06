@@ -155,8 +155,13 @@ export function findNearestOffice(offices, { latitude, longitude, department, sh
   const shardMatches = shardId ? offices.filter(o => o.shardId === shardId) : offices;
   const pool = shardMatches.length > 0 ? shardMatches : offices;
 
+  const DEPT_EQUIVALENTS = {
+    'Sanitation & Waste Management Dept': ['Sanitation & Waste Management Dept', 'Solid Waste Management Dept'],
+    'Solid Waste Management Dept': ['Solid Waste Management Dept', 'Sanitation & Waste Management Dept']
+  };
+  const targetDepts = department ? (DEPT_EQUIVALENTS[department] || [department]) : [];
   const deptMatches = department
-    ? pool.filter(o => o.departments.includes('All') || o.departments.includes(department))
+    ? pool.filter(o => o.departments.includes('All') || targetDepts.some(d => o.departments.includes(d)))
     : pool;
   let candidates = deptMatches.length > 0 ? deptMatches : pool;
 

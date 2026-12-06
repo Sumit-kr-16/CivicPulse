@@ -1076,10 +1076,19 @@ export function createPostgresDb(connectionString) {
 
     async getUserNotifications(userId, limit = 50) {
       await ready;
-      const res = await pool.query(
-        'SELECT * FROM user_notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2',
-        [userId, Math.min(Number(limit) || 50, 200)]
-      );
+      const sql = 'SELECT * FROM user_notifications WHERE user_id = $1 ORDER BY created_at DESC LIMIT $2';
+      const params = [userId, Math.min(Number(limit) || 50, 200)];
+      let res;
+      try {
+        res = await pool.query(sql, params);
+      } catch (err) {
+        if (/Connection terminated|ECONNRESET|timeout/i.test(String(err?.message || ''))) {
+          await new Promise(r => setTimeout(r, 250));
+          res = await pool.query(sql, params);
+        } else {
+          throw err;
+        }
+      }
       return res.rows.map(mapUserNotificationRow);
     },
 

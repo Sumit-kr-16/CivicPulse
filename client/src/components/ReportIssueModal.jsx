@@ -88,7 +88,8 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false,
       const res = await api.detectCivicIssue(
         imageUrl,
         issue?.title || '',
-        issue?.category || ''
+        issue?.category || '',
+        issue?.id || ''
       );
       setAiDetection(res);
     } catch {
@@ -271,7 +272,12 @@ export default function ReportIssueModal({ onClose, onSuccess, darkMode = false,
       // 1. Upload geotagged image (with AI triage + privacy redaction)
       const uploadRes = await api.uploadImage(
         geotaggedImage,
-        `civic-${selectedIssue.id}-${Date.now()}.jpg`
+        `civic-${selectedIssue.id}-${Date.now()}.jpg`,
+        {
+          issueId: selectedIssue?.id || '',
+          issueTitle: selectedIssue?.title || '',
+          category: selectedIssue?.category || ''
+        }
       );
       setUploadedEvidenceUrl(uploadRes.url);
 

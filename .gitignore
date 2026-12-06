@@ -50,4 +50,5 @@ server/data/test-civicpulse.db*
 # Build artifacts & user uploads
 client/dist/
 server/uploads/
+server/uploads-staging/
 !server/uploads/.gitkeep

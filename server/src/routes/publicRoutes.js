@@ -136,6 +136,7 @@ router.post('/upload', async (req, res) => {
         : await analyzeCivicEvidence({
             imageBuffer: rawBuffer,
             mimeType: `image/${matches[1].split('/')[1]}`,
+            issueId: req.body.issueId || '',
             issueTitle: req.body.issueTitle || '',
             category: req.body.category || ''
           });
@@ -183,6 +184,7 @@ router.post('/upload', async (req, res) => {
         : await analyzeCivicEvidence({
             imageBuffer: req.file.buffer,
             mimeType: req.file.mimetype,
+            issueId: req.body?.issueId || '',
             issueTitle: req.body?.issueTitle || '',
             category: req.body?.category || ''
           });
@@ -217,7 +219,7 @@ router.post('/upload', async (req, res) => {
 });
 
 router.post('/ai/detect', authenticateToken, aiQuotaMiddleware, async (req, res) => {
-  const { base64Image, issueTitle = '', category = '', description = '' } = req.body || {};
+  const { base64Image, issueId = '', issueTitle = '', category = '', description = '' } = req.body || {};
   if (!base64Image || typeof base64Image !== 'string') {
     return res.status(400).json({ error: 'base64Image is required' });
   }
@@ -232,6 +234,7 @@ router.post('/ai/detect', authenticateToken, aiQuotaMiddleware, async (req, res)
   const triage = await analyzeCivicEvidence({
     imageBuffer: rawBuffer,
     mimeType: `image/${matches[1].split('/')[1]}`,
+    issueId,
     issueTitle,
     category,
     description

@@ -262,6 +262,7 @@ export const api = {
         base64Image,
         filename,
         isAfterProof: Boolean(options.isAfterProof),
+        issueId: options.issueId || '',
         issueTitle: options.issueTitle || '',
         category: options.category || ''
       })
@@ -271,11 +272,11 @@ export const api = {
     return data;
   },
 
-  async detectCivicIssue(base64Image, issueTitle = '', category = '') {
+  async detectCivicIssue(base64Image, issueTitle = '', category = '', issueId = '') {
     const res = await authFetch(`${API_BASE}/ai/detect`, {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ base64Image, issueTitle, category })
+      body: JSON.stringify({ base64Image, issueId, issueTitle, category })
     });
     const data = await res.json();
     if (!res.ok) throw new Error(data.error || 'AI detection failed');

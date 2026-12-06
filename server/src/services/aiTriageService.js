@@ -1,6 +1,7 @@
 import sharp from 'sharp';
 import { GEMINI_API_KEY, GEMINI_MODEL } from '../config/env.js';
-import { detectWithYolo, YOLO_CLASS_MAPPING } from './yoloTriageService.js';
+import { detectWithYolo, YOLO_CLASS_MAPPING, isCategorySupportedByYolo } from './yoloTriageService.js';
+import { resolveCanonicalIssue, getCanonicalCategories } from './issueCatalogueService.js';
 
 function heuristicSeverity({ issueTitle = '', description = '', category = '', severity = 'Medium' }) {
   const text = `${issueTitle} ${description} ${category}`.toLowerCase();
@@ -68,27 +69,316 @@ async function runLocalHeuristicTriage({ imageBuffer, issueTitle, category, desc
   };
 }
 
+export function reconcileRecognitionResults({
+  issueId = '',
+  issueTitle = '',
+  category = '',
+  severity = 'Medium',
+  yoloRes = null,
+  geminiResult = null,
+  canUseGemini = false,
+  hasImageBytes = true,
+  fallbackStats = null
+} = {}) {
+  const resolved = resolveCanonicalIssue({ issueId, issueTitle, category });
+  const reportedIssueId = resolved.canonicalIssueId || null;
+  const effectiveTitle = resolved.canonicalTitle || String(issueTitle || '').trim();
+  const effectiveCategory = resolved.canonicalCategory || String(category || '').trim();
+  const canonicalCats = getCanonicalCategories();
+  const normalizeCat = c => canonicalCats.find(x => x.toLowerCase() === String(c || '').trim().toLowerCase()) || (c || null);
+
+  const yoloChecked = Boolean(yoloRes);
+  const yoloDetections = Array.isArray(yoloRes?.detections) ? yoloRes.detections : [];
+  const topYolo = yoloDetections.length > 0 ? yoloDetections[0] : null;
+  const mappedYolo = topYolo ? YOLO_CLASS_MAPPING[topYolo.className] || {} : null;
+  const yoloModelTag = topYolo?.sourceModel || 'civic_10cls_best.pt';
+  const yoloCategory = mappedYolo?.category || null;
+  const yoloPredictedIssueId = mappedYolo?.canonicalIssueIds?.length === 1 ? mappedYolo.canonicalIssueIds[0] : null;
+
+  const detectionEvidence = {
+    yolo: {
+      checked: yoloChecked,
+      detections: yoloDetections,
+      topDetection: topYolo,
+      supportedByYolo: effectiveCategory ? isCategorySupportedByYolo(effectiveCategory) : true
+    },
+    gemini: {
+      checked: Boolean(geminiResult),
+      isValidCivicPhoto: geminiResult ? geminiResult.isValidCivicPhoto !== false : null,
+      matchesReportedIssue: geminiResult ? geminiResult.matchesReportedIssue !== false : null,
+      whatIsInPhoto: geminiResult?.whatIsInPhoto || null,
+      suggestedCategory: geminiResult?.suggestedCategory || null,
+      confidence: typeof geminiResult?.confidence === 'number' ? geminiResult.confidence : null,
+      hasBoundingBoxes: false
+    }
+  };
+
+  if (!hasImageBytes) {
+    return {
+      engine: 'local-heuristic',
+      model: 'sharp-stats-v1',
+      recognitionProvider: 'local-heuristic',
+      isValidCivicPhoto: true,
+      matchesReportedIssue: null,
+      verificationStatus: 'UNCERTAIN',
+      uncertaintyReason: 'No image bytes provided for visual verification.',
+      reportedIssueId,
+      predictedIssueId: null,
+      predictedCategory: effectiveCategory || null,
+      confidence: null,
+      detectionEvidence,
+      suggestedCategory: effectiveCategory || 'General Municipal',
+      suggestedSeverity: fallbackStats?.suggestedSeverity || severity || 'Medium',
+      redactionBoxes: [],
+      yoloChecked: false,
+      detections: [],
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // 1) Gemini explicitly rejects authenticity OR reports an issue mismatch
+  if (geminiResult && (geminiResult.isValidCivicPhoto === false || geminiResult.matchesReportedIssue === false)) {
+    const isInvalid = geminiResult.isValidCivicPhoto === false;
+    const gemCat = normalizeCat(geminiResult.suggestedCategory);
+    const predictedCategory = gemCat || yoloCategory || effectiveCategory || null;
+    const conf = typeof geminiResult.confidence === 'number' ? geminiResult.confidence : topYolo?.confidence ?? null;
+    return {
+      engine: topYolo ? 'yolo11s+gemini-vision' : 'gemini-vision',
+      model: topYolo ? `${yoloModelTag} + ${GEMINI_MODEL}` : GEMINI_MODEL,
+      recognitionProvider: topYolo ? 'yolo11s+gemini-vision' : 'gemini-vision',
+      isValidCivicPhoto: !isInvalid,
+      matchesReportedIssue: geminiResult.matchesReportedIssue !== false && !isInvalid,
+      verificationStatus: isInvalid ? 'REJECTED_INVALID_PHOTO' : 'REJECTED_MISMATCH',
+      uncertaintyReason: resolved.issueIdError || null,
+      reportedIssueId,
+      predictedIssueId: !isInvalid && gemCat === yoloCategory ? yoloPredictedIssueId : null,
+      predictedCategory,
+      whatIsInPhoto: geminiResult.whatIsInPhoto || null,
+      rejectionReason:
+        geminiResult.rejectionReason ||
+        (isInvalid
+          ? 'Uploaded image is not a valid real-world civic issue photo.'
+          : `Photo does not match the reported issue "${effectiveTitle}".`),
+      detectedClass: topYolo?.className || null,
+      confidence: conf,
+      detectionEvidence,
+      suggestedCategory: predictedCategory || 'General Municipal',
+      suggestedSeverity: geminiResult.suggestedSeverity || mappedYolo?.severity || severity || 'Medium',
+      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
+      yoloChecked,
+      detections: yoloDetections,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // 2) Both YOLO11s and Gemini Vision produced results and Gemini did NOT reject
+  if (topYolo && geminiResult) {
+    const gemCat = normalizeCat(geminiResult.suggestedCategory);
+    const targetCat = effectiveCategory || gemCat;
+    const yoloMatchesTarget = Boolean(targetCat && yoloCategory && yoloCategory.toLowerCase() === targetCat.toLowerCase());
+    const gemMatchesTarget = Boolean(!targetCat || !gemCat || gemCat.toLowerCase() === targetCat.toLowerCase());
+
+    // Never let a background YOLO detection overwrite a valid Gemini classification
+    const predictedCategory = gemCat || effectiveCategory || yoloCategory || null;
+    const hasDisagreement = Boolean(yoloCategory && predictedCategory && yoloCategory.toLowerCase() !== predictedCategory.toLowerCase());
+    const predictedIssueId = yoloMatchesTarget
+      ? (reportedIssueId || yoloPredictedIssueId)
+      : (gemMatchesTarget ? reportedIssueId : null);
+
+    return {
+      engine: 'yolo11s+gemini-vision',
+      model: `${yoloModelTag} + ${GEMINI_MODEL}`,
+      recognitionProvider: 'yolo11s+gemini-vision',
+      isValidCivicPhoto: true,
+      matchesReportedIssue: true,
+      verificationStatus: hasDisagreement ? 'DISAGREEMENT' : 'VERIFIED_MATCH',
+      uncertaintyReason: hasDisagreement
+        ? `YOLO detected "${topYolo.className}" (${yoloCategory}), while Gemini Vision verified "${predictedCategory}". Gemini scene classification retained.`
+        : (resolved.issueIdError || null),
+      reportedIssueId,
+      predictedIssueId,
+      predictedCategory,
+      whatIsInPhoto: geminiResult.whatIsInPhoto || topYolo.className,
+      rejectionReason: null,
+      detectedClass: topYolo.className,
+      confidence: yoloMatchesTarget
+        ? topYolo.confidence
+        : (typeof geminiResult.confidence === 'number' ? geminiResult.confidence : topYolo.confidence),
+      detectionEvidence,
+      detections: yoloDetections,
+      suggestedCategory: predictedCategory || 'General Municipal',
+      suggestedSeverity: geminiResult.suggestedSeverity || (yoloMatchesTarget ? mappedYolo.severity : null) || severity || 'Medium',
+      suggestedIssueHint: yoloMatchesTarget ? (mappedYolo.issueHint || topYolo.className) : effectiveTitle || topYolo.className,
+      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
+      yoloChecked: true,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // 3) YOLO11s only (Gemini unavailable, disabled, or timed out)
+  if (topYolo) {
+    const yoloSupported = effectiveCategory ? isCategorySupportedByYolo(effectiveCategory) : true;
+    const categoryMatches = Boolean(
+      !effectiveCategory ||
+      (yoloCategory && yoloCategory.toLowerCase() === effectiveCategory.toLowerCase())
+    );
+
+    // Do NOT reject unsupported categories or treat unrelated detections as proof when Gemini is down
+    if (!yoloSupported || !categoryMatches) {
+      return {
+        engine: 'yolo11s-civic-10cls',
+        model: yoloModelTag,
+        recognitionProvider: 'yolo11s',
+        isValidCivicPhoto: true,
+        matchesReportedIssue: null,
+        verificationStatus: 'UNCERTAIN',
+        uncertaintyReason: !yoloSupported
+          ? `Gemini Vision unavailable and YOLO does not support category "${effectiveCategory}"; background "${topYolo.className}" does not disprove the report.`
+          : `Gemini Vision unavailable; YOLO detected "${topYolo.className}" (${yoloCategory}) instead of "${effectiveCategory}".`,
+        reportedIssueId,
+        predictedIssueId: null,
+        predictedCategory: effectiveCategory || yoloCategory || null,
+        whatIsInPhoto: topYolo.className,
+        rejectionReason: null,
+        detectedClass: topYolo.className,
+        confidence: null,
+        detectionEvidence,
+        detections: yoloDetections,
+        verificationUnavailable: canUseGemini,
+        suggestedCategory: effectiveCategory || yoloCategory || 'General Municipal',
+        suggestedSeverity: severity || 'Medium',
+        suggestedIssueHint: effectiveTitle || topYolo.className,
+        redactionBoxes: [],
+        yoloChecked: true,
+        analyzedAt: new Date().toISOString()
+      };
+    }
+
+    return {
+      engine: 'yolo11s-civic-10cls',
+      model: yoloModelTag,
+      recognitionProvider: 'yolo11s',
+      isValidCivicPhoto: true,
+      matchesReportedIssue: true,
+      verificationStatus: 'VERIFIED_MATCH',
+      uncertaintyReason: canUseGemini ? 'Gemini Vision unavailable; verified by YOLO11s object detection only.' : (resolved.issueIdError || null),
+      reportedIssueId,
+      predictedIssueId: reportedIssueId || yoloPredictedIssueId,
+      predictedCategory: yoloCategory || effectiveCategory || null,
+      whatIsInPhoto: topYolo.className,
+      rejectionReason: null,
+      detectedClass: topYolo.className,
+      confidence: topYolo.confidence,
+      detectionEvidence,
+      detections: yoloDetections,
+      suggestedCategory: yoloCategory || effectiveCategory || 'General Municipal',
+      suggestedSeverity: mappedYolo.severity || severity || 'Medium',
+      suggestedIssueHint: mappedYolo.issueHint || topYolo.className,
+      redactionBoxes: [],
+      yoloChecked: true,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // 4) Gemini Vision only (YOLO unavailable or found 0 detections)
+  if (geminiResult) {
+    const gemCat = normalizeCat(geminiResult.suggestedCategory);
+    const predictedCategory = gemCat || effectiveCategory || null;
+    return {
+      engine: 'gemini-vision',
+      model: GEMINI_MODEL,
+      recognitionProvider: 'gemini-vision',
+      isValidCivicPhoto: true,
+      matchesReportedIssue: true,
+      verificationStatus: 'VERIFIED_MATCH',
+      uncertaintyReason: !yoloChecked
+        ? 'YOLO11s detector unavailable; verified by Gemini Vision scene classification only.'
+        : (resolved.issueIdError || null),
+      reportedIssueId,
+      predictedIssueId: reportedIssueId || null,
+      predictedCategory,
+      whatIsInPhoto: geminiResult.whatIsInPhoto || null,
+      rejectionReason: null,
+      confidence: typeof geminiResult.confidence === 'number' ? geminiResult.confidence : null,
+      detectionEvidence,
+      suggestedCategory: predictedCategory || 'General Municipal',
+      suggestedSeverity: geminiResult.suggestedSeverity || severity || 'Medium',
+      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
+      yoloChecked,
+      detections: yoloDetections,
+      analyzedAt: new Date().toISOString()
+    };
+  }
+
+  // 5) Neither YOLO nor Gemini produced a usable result
+  return {
+    ...(fallbackStats || {
+      engine: 'local-heuristic',
+      model: 'sharp-stats-v1',
+      isValidCivicPhoto: true,
+      rejectionReason: null,
+      blurScore: 20,
+      dominantTone: 'neutral',
+      redactionBoxes: []
+    }),
+    recognitionProvider: 'local-heuristic',
+    matchesReportedIssue: null,
+    verificationStatus: 'UNCERTAIN',
+    uncertaintyReason: canUseGemini
+      ? 'Both YOLO11s and Gemini Vision services were unavailable or returned no detections.'
+      : 'AI vision services disabled or unavailable; using local image stats only.',
+    reportedIssueId,
+    predictedIssueId: null,
+    predictedCategory: effectiveCategory || null,
+    confidence: null,
+    detectionEvidence,
+    suggestedCategory: effectiveCategory || 'General Municipal',
+    suggestedSeverity: fallbackStats?.suggestedSeverity || severity || 'Medium',
+    verificationUnavailable: canUseGemini,
+    yoloChecked,
+    detections: yoloDetections,
+    analyzedAt: new Date().toISOString()
+  };
+}
+
 /**
  * Analyze uploaded civic evidence via:
- * 1) Local YOLO11s 10-class civic detector (civic_10cls_best.pt)
+ * 1) Local YOLO11s civic detectors (civic_10cls_best.pt + civic_merged_best.pt)
  * 2) Gemini Vision (when GEMINI_API_KEY is set & NODE_ENV !== 'test') for authenticity + redaction
  * 3) Deterministic local sharp heuristic fallback
  */
-export async function analyzeCivicEvidence({
-  imageBuffer = null,
-  mimeType = 'image/webp',
-  issueTitle = '',
-  category = '',
-  description = '',
-  severity = 'Medium'
-}) {
-  const canUseGemini = Boolean(GEMINI_API_KEY) && process.env.NODE_ENV !== 'test';
+export async function analyzeCivicEvidence(
+  {
+    imageBuffer = null,
+    mimeType = 'image/webp',
+    issueId = '',
+    issueTitle = '',
+    category = '',
+    description = '',
+    severity = 'Medium'
+  } = {},
+  deps = {}
+) {
+  const canUseGemini = typeof deps.canUseGemini === 'boolean'
+    ? deps.canUseGemini
+    : (Boolean(GEMINI_API_KEY) && process.env.NODE_ENV !== 'test');
 
   if (!imageBuffer) {
-    return runLocalHeuristicTriage({ imageBuffer, issueTitle, category, description, severity });
+    const fallback = await runLocalHeuristicTriage({ imageBuffer, issueTitle, category, description, severity });
+    return reconcileRecognitionResults({
+      issueId,
+      issueTitle,
+      category,
+      severity,
+      yoloRes: null,
+      geminiResult: null,
+      canUseGemini,
+      hasImageBytes: false,
+      fallbackStats: fallback
+    });
   }
 
-  const runGemini = async () => {
+  const runGemini = deps.runGemini || (async () => {
     const hasReportedIssue = Boolean(String(issueTitle || '').trim());
     const prompt =
       `You are a strict municipal civic-grievance vision verification AI.\n` +
@@ -160,123 +450,33 @@ export async function analyzeCivicEvidence({
       }
     }
     throw lastErr || new Error('Gemini API request failed');
-  };
+  });
+
+  const yoloFn = deps.detectWithYolo || detectWithYolo;
 
   const [yoloRes, geminiResult] = await Promise.all([
-    detectWithYolo(imageBuffer),
+    Promise.resolve(yoloFn(imageBuffer)).catch(() => null),
     canUseGemini
-      ? runGemini().catch(err => {
+      ? Promise.resolve(runGemini()).catch(err => {
           console.warn('[AI TRIAGE FALLBACK]', err.message);
           return null;
         })
       : Promise.resolve(null)
   ]);
 
-  const yoloChecked = Boolean(yoloRes);
-  const yoloDetections = Array.isArray(yoloRes?.detections) ? yoloRes.detections : [];
-  const topYolo = yoloDetections.length > 0 ? yoloDetections[0] : null;
-  const mappedYolo = topYolo ? YOLO_CLASS_MAPPING[topYolo.className] || {} : null;
-
-  // 1) If Gemini explicitly rejects authenticity OR reports an issue mismatch
-  if (geminiResult && (geminiResult.isValidCivicPhoto === false || geminiResult.matchesReportedIssue === false)) {
-    const isInvalid = geminiResult.isValidCivicPhoto === false;
-    return {
-      engine: topYolo ? 'yolo11s+gemini-vision' : 'gemini-vision',
-      model: topYolo ? `civic_10cls_best.pt + ${GEMINI_MODEL}` : GEMINI_MODEL,
-      isValidCivicPhoto: !isInvalid,
-      matchesReportedIssue: geminiResult.matchesReportedIssue !== false && !isInvalid,
-      whatIsInPhoto: geminiResult.whatIsInPhoto || null,
-      rejectionReason:
-        geminiResult.rejectionReason ||
-        (isInvalid
-          ? 'Uploaded image is not a valid real-world civic issue photo.'
-          : `Photo does not match the reported issue "${issueTitle}".`),
-      detectedClass: topYolo?.className || null,
-      confidence: typeof geminiResult.confidence === 'number' ? geminiResult.confidence : topYolo?.confidence || null,
-      suggestedCategory: geminiResult.suggestedCategory || mappedYolo?.category || category || 'General Municipal',
-      suggestedSeverity: geminiResult.suggestedSeverity || mappedYolo?.severity || severity || 'Medium',
-      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
-      yoloChecked,
-      detections: yoloDetections,
-      analyzedAt: new Date().toISOString()
-    };
-  }
-
-  // 2) If both YOLO11s detected a civic issue AND Gemini verified authenticity + match
-  if (topYolo && geminiResult) {
-    return {
-      engine: 'yolo11s+gemini-vision',
-      model: `civic_10cls_best.pt + ${GEMINI_MODEL}`,
-      isValidCivicPhoto: true,
-      matchesReportedIssue: true,
-      whatIsInPhoto: geminiResult.whatIsInPhoto || topYolo.className,
-      rejectionReason: null,
-      detectedClass: topYolo.className,
-      confidence: topYolo.confidence,
-      detections: yoloDetections,
-      suggestedCategory: mappedYolo.category || geminiResult.suggestedCategory || category || 'General Municipal',
-      suggestedSeverity: mappedYolo.severity || geminiResult.suggestedSeverity || severity || 'Medium',
-      suggestedIssueHint: mappedYolo.issueHint || topYolo.className,
-      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
-      yoloChecked: true,
-      analyzedAt: new Date().toISOString()
-    };
-  }
-
-  // 3) YOLO11s only (no Gemini key or Gemini unavailable)
-  if (topYolo) {
-    const categoryMismatch =
-      Boolean(category) &&
-      Boolean(mappedYolo.category) &&
-      mappedYolo.category.toLowerCase() !== category.toLowerCase();
-    return {
-      engine: 'yolo11s-civic-10cls',
-      model: 'civic_10cls_best.pt',
-      isValidCivicPhoto: true,
-      matchesReportedIssue: !categoryMismatch,
-      whatIsInPhoto: topYolo.className,
-      rejectionReason: categoryMismatch
-        ? `YOLO11s detected "${topYolo.className}" (${mappedYolo.category}), which does not match "${category}".`
-        : null,
-      detectedClass: topYolo.className,
-      confidence: topYolo.confidence,
-      detections: yoloDetections,
-      suggestedCategory: mappedYolo.category || category || 'General Municipal',
-      suggestedSeverity: mappedYolo.severity || severity || 'Medium',
-      suggestedIssueHint: mappedYolo.issueHint || topYolo.className,
-      redactionBoxes: [],
-      yoloChecked: true,
-      analyzedAt: new Date().toISOString()
-    };
-  }
-
-  // 4) Gemini Vision only (YOLO11s found 0 detections of the 10 classes)
-  if (geminiResult) {
-    return {
-      engine: 'gemini-vision',
-      model: GEMINI_MODEL,
-      isValidCivicPhoto: true,
-      matchesReportedIssue: true,
-      whatIsInPhoto: geminiResult.whatIsInPhoto || null,
-      rejectionReason: null,
-      confidence: typeof geminiResult.confidence === 'number' ? geminiResult.confidence : null,
-      suggestedCategory: geminiResult.suggestedCategory || category || 'General Municipal',
-      suggestedSeverity: geminiResult.suggestedSeverity || severity || 'Medium',
-      redactionBoxes: Array.isArray(geminiResult.redactionBoxes) ? geminiResult.redactionBoxes : [],
-      yoloChecked,
-      detections: yoloDetections,
-      analyzedAt: new Date().toISOString()
-    };
-  }
-
   const fallback = await runLocalHeuristicTriage({ imageBuffer, issueTitle, category, description, severity });
-  return {
-    ...fallback,
-    matchesReportedIssue: canUseGemini ? null : fallback.isValidCivicPhoto,
-    verificationUnavailable: canUseGemini,
-    yoloChecked,
-    detections: yoloDetections
-  };
+
+  return reconcileRecognitionResults({
+    issueId,
+    issueTitle,
+    category,
+    severity,
+    yoloRes,
+    geminiResult,
+    canUseGemini,
+    hasImageBytes: true,
+    fallbackStats: fallback
+  });
 }
 
 /**
